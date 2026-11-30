@@ -2,7 +2,7 @@
 
 > Date : 2026-11-30
 > Branche : `claude/ibagcouture-project-analysis-49sox7`
-> Statut : en cours — aucun déploiement production avant validation
+> Statut : livré sur la branche, voir `2026-11-30-refonte-rapport.md` — aucun déploiement production avant validation
 
 ## 1. Audit de l'existant (synthèse)
 
