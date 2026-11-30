@@ -14,11 +14,11 @@ export default function InstagramGallery({ social }: Props) {
   const handle = social.instagram ? social.instagram.replace(/\/$/, "").split("/").pop() : "";
 
   return (
-    <section className="py-16 md:py-24 bg-paper border-t border-sand">
+    <section className="py-12 md:py-16 bg-paper border-t border-sand">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col items-center text-center mb-8 md:mb-12">
           <p className="eyebrow mb-3">Instagram</p>
-          <h2 className="font-serif text-[32px] md:text-[44px] leading-[1.05] text-ink">Suivez l’atelier</h2>
+          <h2 className="font-serif text-[28px] md:text-[36px] leading-[1.08] text-ink">Suivez l’atelier</h2>
           {social.instagram && (
             <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-sm text-cocoa hover:text-ink">
               <IconInstagram className="w-4 h-4" /> @{handle}

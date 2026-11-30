@@ -25,7 +25,7 @@ export default function CustomService({ custom, whatsapp, fallbackImage }: Props
         </div>
         <div className="px-5 sm:px-8 lg:px-16 py-14 md:py-20 flex flex-col justify-center">
           <p className="eyebrow mb-3">Sur mesure</p>
-          <h2 className="font-serif text-[32px] md:text-[44px] leading-[1.05] mb-4">{custom.title}</h2>
+          <h2 className="font-serif text-[28px] md:text-[36px] leading-[1.08] mb-4">{custom.title}</h2>
           {custom.text && <p className="text-ivory/70 leading-relaxed mb-10 max-w-md">{custom.text}</p>}
           <ol className="space-y-6 mb-10">
             {STEPS.map((step, index) => (

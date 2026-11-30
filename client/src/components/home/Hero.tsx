@@ -36,16 +36,15 @@ export default function Hero({ hero, products }: Props) {
   const [titleFirst, ...titleRest] = (hero.title || "").split("\n");
 
   return (
-    <section className="relative bg-ink overflow-hidden lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:min-h-[72vh]">
+    <section className="relative bg-ink overflow-hidden lg:grid lg:grid-cols-2 lg:min-h-[70vh]">
       <div className="absolute inset-0 lg:relative lg:inset-auto lg:order-2 lg:min-h-[72vh]">
         <HeroMedia images={images} videoUrl={videoUrl} posterUrl={hero.posterUrl} />
       </div>
 
       <div className="relative z-20 min-h-[72vh] md:min-h-[76vh] lg:min-h-0 flex items-end lg:items-center lg:order-1">
-        <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-20 pb-16 md:pb-24 lg:py-24">
-          <span className="block rule-gold mb-6" aria-hidden="true" />
-          {hero.eyebrow && <p className="eyebrow mb-5">{hero.eyebrow}</p>}
-          <h1 className="font-serif text-[40px] leading-[1.02] sm:text-6xl lg:text-[56px] xl:text-[68px] text-ivory font-light mb-6 max-w-3xl">
+        <div className="w-full px-5 sm:px-8 lg:px-14 xl:px-24 pb-14 md:pb-20 lg:py-20">
+          {hero.eyebrow && <p className="eyebrow mb-4">{hero.eyebrow}</p>}
+          <h1 className="font-serif text-[38px] leading-[1.04] sm:text-[48px] xl:text-[58px] text-ivory font-light mb-5 max-w-xl">
             {titleFirst}
             {titleRest.length > 0 && (
               <>
@@ -54,7 +53,7 @@ export default function Hero({ hero, products }: Props) {
               </>
             )}
           </h1>
-          {hero.subtitle && <p className="text-ivory/70 text-[15px] md:text-lg mb-9 max-w-md leading-relaxed">{hero.subtitle}</p>}
+          {hero.subtitle && <p className="text-ivory/70 text-[15px] md:text-[17px] mb-8 max-w-md leading-relaxed">{hero.subtitle}</p>}
           <div className="flex flex-wrap gap-3">
             {hero.primaryCta?.label && (
               <Link href={hero.primaryCta.href || "/collections"} className="btn-ivory">

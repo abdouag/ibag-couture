@@ -29,7 +29,7 @@ export function Stars({ rating, className = "w-3.5 h-3.5" }: { rating: number; c
 export default function ReviewsSection({ reviews, average, total }: Props) {
   if (reviews.length === 0) return null;
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <SectionHeading
           eyebrow="Ils nous font confiance"

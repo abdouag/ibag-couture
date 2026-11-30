@@ -17,11 +17,11 @@ export default function SectionHeading({ eyebrow, title, text, href, linkLabel =
   const linkColor = tone === "dark" ? "text-ivory hover:text-gold" : "text-ink hover:text-gold-text";
 
   return (
-    <div className={`flex items-end justify-between gap-6 mb-8 md:mb-12 ${align === "center" ? "flex-col items-center text-center" : ""}`}>
+    <div className={`flex items-end justify-between gap-6 mb-6 md:mb-8 ${align === "center" ? "flex-col items-center text-center" : ""}`}>
       <div className={align === "center" ? "max-w-2xl" : "max-w-xl"}>
-        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-        <h2 className={`font-serif text-[32px] leading-[1.05] md:text-[44px] ${titleColor}`}>{title}</h2>
-        {text && <p className={`mt-4 text-[15px] md:text-base leading-relaxed ${textColor}`}>{text}</p>}
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        <h2 className={`font-serif text-[28px] leading-[1.08] md:text-[36px] ${titleColor}`}>{title}</h2>
+        {text && <p className={`mt-3 text-[15px] leading-relaxed ${textColor}`}>{text}</p>}
       </div>
       {href && (
         <Link href={href} className={`hidden sm:inline-flex items-center gap-2 flex-shrink-0 text-[13px] transition-colors ${linkColor}`}>

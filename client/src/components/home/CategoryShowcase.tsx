@@ -29,12 +29,12 @@ export default function CategoryShowcase({ title, eyebrow, href, tabs, all, limi
   const showTabs = tabs.length > 1;
 
   return (
-    <section className="py-14 md:py-20 border-t border-sand">
+    <section className="py-12 md:py-16 border-t border-sand">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex items-end justify-between gap-6 mb-6 md:mb-8">
           <div>
             {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-            <h2 className="font-serif text-[30px] md:text-[40px] leading-[1.05] text-ink">{title}</h2>
+            <h2 className="font-serif text-[28px] md:text-[36px] leading-[1.08] text-ink">{title}</h2>
           </div>
           <Link href={href} className="inline-flex items-center gap-2 text-[13px] text-ink hover:text-gold-text whitespace-nowrap">
             Tout voir <IconArrow className="w-4 h-4" />

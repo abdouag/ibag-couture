@@ -41,13 +41,13 @@ const DEFAULT_SETTINGS = {
       { key: 'categories', enabled: true },
       { key: 'showcases', enabled: true },
       { key: 'bestsellers', enabled: true },
-      { key: 'collections', enabled: true },
       { key: 'custom', enabled: true },
-      { key: 'look', enabled: true },
-      { key: 'craft', enabled: true },
-      { key: 'house', enabled: true },
+      { key: 'collections', enabled: true },
       { key: 'reviews', enabled: true },
       { key: 'instagram', enabled: true },
+      { key: 'look', enabled: true },
+      { key: 'craft', enabled: false },
+      { key: 'house', enabled: false },
     ],
     // "Shop the look" : une photo + les produits portes
     look: {

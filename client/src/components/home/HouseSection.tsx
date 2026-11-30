@@ -7,11 +7,11 @@ type Props = { house: PublicSettings["homepage"]["house"]; fallbackImage?: strin
 export default function HouseSection({ house, fallbackImage }: Props) {
   const image = house.image || fallbackImage;
   return (
-    <section className="py-16 md:py-28 bg-paper">
+    <section className="py-12 md:py-20 bg-paper">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 lg:grid lg:grid-cols-12 lg:gap-12 items-center">
         <div className="lg:col-span-5 lg:order-2">
           <p className="eyebrow mb-3">La maison</p>
-          <h2 className="font-serif text-[32px] md:text-[44px] leading-[1.05] text-ink mb-6">{house.title}</h2>
+          <h2 className="font-serif text-[28px] md:text-[36px] leading-[1.08] text-ink mb-6">{house.title}</h2>
           {house.text && <p className="text-cocoa/80 leading-relaxed text-[15px] md:text-base mb-8 whitespace-pre-line">{house.text}</p>}
           <Link href={house.link || "/notre-maison"} className="text-[11px] tracking-[0.2em] uppercase text-ink border-b border-ink pb-1 hover:text-gold hover:border-gold">
             Découvrir la maison

@@ -38,13 +38,13 @@ const DEFAULT_SECTIONS: { key: HomepageSectionKey; enabled: boolean }[] = [
   { key: "categories", enabled: true },
   { key: "showcases", enabled: true },
   { key: "bestsellers", enabled: true },
-  { key: "collections", enabled: true },
   { key: "custom", enabled: true },
-  { key: "look", enabled: true },
-  { key: "craft", enabled: true },
-  { key: "house", enabled: true },
+  { key: "collections", enabled: true },
   { key: "reviews", enabled: true },
   { key: "instagram", enabled: true },
+  { key: "look", enabled: true },
+  { key: "craft", enabled: false },
+  { key: "house", enabled: false },
 ];
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;

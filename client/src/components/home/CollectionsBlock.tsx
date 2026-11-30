@@ -8,7 +8,7 @@ export default function CollectionsBlock({ collections }: { collections: Collect
   if (items.length === 0) return null;
 
   return (
-    <section className="py-16 md:py-24 bg-paper border-y border-sand">
+    <section className="py-12 md:py-16 bg-paper border-y border-sand">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <SectionHeading eyebrow="Collections" title="Les collections du moment" href="/collections" linkLabel="Toutes les collections" />
         <div className={`grid gap-4 md:gap-6 ${items.length === 1 ? "md:grid-cols-1" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>

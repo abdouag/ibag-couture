@@ -110,14 +110,14 @@ export default function ProductCard({ product, eager = false, width = 600 }: Pro
         </div>
 
         <p className="text-[12px] text-clay mb-1">{categoryLabel}</p>
-        <h3 className="font-serif text-[17px] md:text-[18px] text-ink leading-snug line-clamp-2 mb-1 group-hover:text-gold transition-colors">
+        <h3 className="text-[14px] text-ink leading-snug line-clamp-2 mb-1 group-hover:text-gold-text transition-colors">
           {product.name}
         </h3>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-ink tabular-nums">
+          <p className="text-[14px] font-medium text-ink tabular-nums">
             {formatPrice(hasPromo ? product.promoPrice! : product.basePrice)}
-            <span className="text-xs text-clay"> FCFA</span>
-            {hasPromo && <span className="ml-2 text-xs text-clay line-through">{formatPrice(product.basePrice)}</span>}
+            <span className="text-xs font-normal text-clay"> FCFA</span>
+            {hasPromo && <span className="ml-2 text-xs font-normal text-clay line-through">{formatPrice(product.basePrice)}</span>}
           </p>
           {colors.length > 0 && (
             <span className="flex items-center gap-1" aria-label={`${colors.length} coloris`}>

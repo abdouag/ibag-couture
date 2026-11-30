@@ -8,19 +8,20 @@ type Props = { craft: PublicSettings["homepage"]["craft"]; products: Product[] }
  * a defaut, les secondes photos des produits (les vues de detail, en general).
  */
 export default function CraftSection({ craft, products }: Props) {
-  const adminImages = (craft.images || []).filter(Boolean);
-  const fallback = products.flatMap((p) => (p.images || []).slice(1, 2)).filter(Boolean);
-  const images = (adminImages.length ? adminImages : fallback).slice(0, 3);
+  // Uniquement les gros plans choisis par l'admin : une photo de silhouette
+  // n'est pas un « détail », on n'en met pas en repli.
+  void products;
+  const images = (craft.images || []).filter(Boolean).slice(0, 3);
   const points = (craft.points || []).slice(0, 3);
 
   if (images.length === 0 && points.length === 0) return null;
 
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl mb-10 md:mb-14">
           <p className="eyebrow mb-3">Savoir-faire</p>
-          <h2 className="font-serif text-[32px] md:text-[44px] leading-[1.05] text-ink">{craft.title}</h2>
+          <h2 className="font-serif text-[28px] md:text-[36px] leading-[1.08] text-ink">{craft.title}</h2>
           {craft.text && <p className="mt-4 text-cocoa/80 leading-relaxed">{craft.text}</p>}
         </div>
 

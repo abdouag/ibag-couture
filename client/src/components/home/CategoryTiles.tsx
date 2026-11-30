@@ -26,7 +26,7 @@ export default function CategoryTiles({ categories, products }: Props) {
   const [first, ...rest] = tiles;
 
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <SectionHeading eyebrow="Explorer" title="Nos univers" href="/collections" linkLabel="Tout le catalogue" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 lg:auto-rows-[320px]">
