@@ -1,18 +1,20 @@
 // Schema Prisma — Ibag Couture
 //
-// Traduction des 5 modeles Mongoose vers PostgreSQL.
+// Socle PostgreSQL de la plateforme e-commerce.
 //
-// Principe directeur : les structures imbriquees (options, mesures, snapshot
-// produit, infos client d'une commande) restent en colonnes `Json` plutot que
-// d'etre eclatees en tables. Les reponses de l'API gardent ainsi exactement la
-// meme forme qu'aujourd'hui, et le frontend Next.js n'a pas a etre touche.
+// Principe directeur : les structures imbriquees sans vie propre (options,
+// mesures, snapshot produit, adresse de livraison, couleurs d'un produit)
+// restent en colonnes `Json`. Le relationnel est reserve aux vraies relations
+// et a tout ce que l'admin doit pouvoir lister, filtrer et editer seul :
 //
-// Le relationnel est reserve aux vraies relations :
-//   Product <- Order -> Client/User,  Order <- Payment
+//   ProductCategory <- Product <-> Collection
+//   Order -> OrderItem -> Product
+//   Order -> Payment, PromoCode, ShippingZone, Client, User
+//   Review -> Product
+//   Setting (cle/valeur) : bandeau, hero, sections de l'accueil, paiements…
 //
-// Note sur l'identifiant : Prisma expose `id`, alors que le frontend lit `_id`
-// (83 occurrences dans 20 fichiers). Un serialiseur unique cote API renverra
-// `_id` en sortie — un seul helper, pas 20 fichiers a modifier.
+// Note sur l'identifiant : Prisma expose `id`, alors que le frontend lit `_id`.
+// Un serialiseur unique cote API (utils/serialize.js) renvoie `_id` en sortie.
 
 generator client {
   provider = "prisma-client-js"
@@ -32,6 +34,9 @@ enum Role {
   admin
 }
 
+// Univers historique d'un produit (homme / femme / traditionnel / moderne).
+// La categorie commerciale (pret-a-porter, boubous, chaussures…) est portee par
+// la table `product_categories`, administrable.
 enum Category {
   homme
   femme
@@ -39,10 +44,26 @@ enum Category {
   moderne
 }
 
-// Tailles du pret-a-porter. La taille d'une commande n'utilise pas cette
-// enumeration : elle accepte aussi "sur-mesure", dont le tiret est interdit
-// dans un identifiant Prisma. Order.size reste donc une chaine, validee par
-// express-validator comme aujourd'hui.
+// Nature d'un article : determine le type de tailles proposees (vetement :
+// S-XXL ou sur-mesure, chaussure : pointures, accessoire : taille unique).
+enum ProductType {
+  vetement
+  chaussure
+  accessoire
+}
+
+// Disponibilite affichee au client et logique de stock associee.
+//   immediate : en stock, expedie sous 48h
+//   on_order  : confectionne a la commande (delai = productionTime)
+//   custom    : sur mesure uniquement
+enum AvailabilityType {
+  immediate
+  on_order
+  custom
+}
+
+// Tailles du pret-a-porter historique. Conservee pour compatibilite ; les
+// tailles libres (pointures, taille unique) sont dans `Product.sizes`.
 enum Size {
   S
   M
@@ -53,15 +74,14 @@ enum Size {
 
 enum OrderStatus {
   pending
+  confirmed
   in_production
   ready
+  shipped
   delivered
   cancelled
 }
 
-// Les valeurs anglaises historiques (unpaid/paid/refunded) sont volontairement
-// abandonnees : la base repart vide, c'est l'occasion de ne garder qu'un seul
-// jeu de valeurs. Voir scripts/migratePaymentStatus.js pour l'historique.
 enum PaymentStatus {
   non_paye
   acompte
@@ -81,7 +101,20 @@ enum PaymentMethod {
   especes
   wave
   orange_money
+  carte
+  atelier
   autre
+}
+
+enum DeliveryMethod {
+  livraison
+  retrait
+}
+
+enum OrderSource {
+  web
+  whatsapp
+  atelier
 }
 
 enum ClientType {
@@ -89,8 +122,22 @@ enum ClientType {
   en_ligne
 }
 
+enum PromoType {
+  percent
+  fixed
+}
+
+enum CustomRequestStatus {
+  nouvelle
+  en_discussion
+  devis_envoye
+  acceptee
+  refusee
+  terminee
+}
+
 // ---------------------------------------------------------------------------
-// Modeles
+// Utilisateurs & clients
 // ---------------------------------------------------------------------------
 
 model User {
@@ -99,147 +146,19 @@ model User {
   password  String // jamais serialise vers l'API
   role      Role     @default(client)
   fullName  String?  @db.VarChar(100)
+  phone     String?  @db.VarChar(30)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orders Order[]
+  // { shoulders, chest, waist, hips, ... } — mesures enregistrees sur le compte
+  measurements Json?
+
+  orders  Order[]
+  reviews Review[]
 
   @@index([role, isActive])
   @@map("users")
-}
-
-model Product {
-  id   String @id @default(cuid())
-  name String @db.VarChar(200)
-  slug String @unique
-
-  category  Category
-  basePrice Decimal  @db.Decimal(12, 2)
-
-  // promoPrice null = pas de promotion en cours
-  promoPrice Decimal? @db.Decimal(12, 2)
-
-  mainImage String?
-  images    String[] @default([])
-
-  availableSizes    Size[]  @default([])
-  isCustomAvailable Boolean @default(false)
-  customPriceImpact Decimal @default(0) @db.Decimal(12, 2)
-
-  // [{ name: string, price: number }]
-  options Json @default("[]")
-
-  description    String? @db.VarChar(2000)
-  productionTime Int     @default(7)
-
-  hasStock      Boolean @default(false)
-  stockQuantity Int?
-
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  orders Order[]
-
-  @@index([category, isActive])
-  @@index([isActive, createdAt])
-  @@index([name])
-  @@map("products")
-}
-
-model Order {
-  id          String @id @default(cuid())
-  orderNumber String @unique
-
-  // Le produit peut etre supprime : la commande survit grace au snapshot.
-  // SetNull reproduit exactement le comportement actuel (reference orpheline
-  // + repli sur productSnapshot cote lecture).
-  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
-  productId String?
-
-  // { name, slug, category, mainImage, basePrice }
-  productSnapshot Json?
-
-  // [{ name: string, price: number }]
-  selectedOptions Json @default("[]")
-
-  // Tailles du pret-a-porter ou "sur-mesure" — voir le commentaire de l'enum Size
-  size String @db.VarChar(20)
-
-  // { shoulders, chest, waist, hips, garmentLength, notes }
-  // Requis uniquement quand size = "sur-mesure" (validation applicative)
-  measurements Json?
-
-  // { fullName, phone, email }
-  customer Json
-
-  basePrice    Decimal @db.Decimal(12, 2)
-  optionsPrice Decimal @default(0) @db.Decimal(12, 2)
-
-  // Supplement facture pour une confection sur-mesure. Trace a part pour que
-  // le total reste decomposable : base + options + supplement.
-  customSurcharge Decimal @default(0) @db.Decimal(12, 2)
-
-  totalPrice Decimal @db.Decimal(12, 2)
-
-  status        OrderStatus   @default(pending)
-  paymentStatus PaymentStatus @default(non_paye)
-
-  // Commande passee en etant connecte (optionnel : commande invite possible)
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-  userId String?
-
-  // Fiche client de l'atelier (distincte du compte utilisateur)
-  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  clientId String?
-
-  assignedTailor       String?        @db.VarChar(100)
-  productionStartDate  DateTime?
-  expectedDeliveryDate DateTime?
-  workshopStatus       WorkshopStatus @default(en_attente)
-
-  notes      String? @db.VarChar(1000)
-  adminNotes String? @db.VarChar(2000)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  payments Payment[]
-
-  @@index([status, createdAt])
-  @@index([paymentStatus])
-  @@index([userId])
-  @@index([clientId])
-  @@index([productId])
-  @@index([workshopStatus])
-  @@index([expectedDeliveryDate])
-  @@map("orders")
-}
-
-model Payment {
-  id String @id @default(cuid())
-
-  // Supprimer une commande supprime ses paiements : ils n'ont pas de sens seuls.
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderId String
-
-  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  clientId String?
-
-  amount        Decimal       @db.Decimal(12, 2)
-  paymentMethod PaymentMethod
-  paymentDate   DateTime      @default(now())
-  notes         String?       @db.VarChar(500)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([orderId, createdAt])
-  @@index([clientId])
-  @@index([paymentMethod])
-  @@index([paymentDate])
-  @@map("payments")
 }
 
 model Client {
@@ -267,4 +186,419 @@ model Client {
   @@index([createdAt])
   @@index([fullName])
   @@map("clients")
+}
+
+// ---------------------------------------------------------------------------
+// Catalogue
+// ---------------------------------------------------------------------------
+
+model ProductCategory {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String      @db.VarChar(100)
+  description String?     @db.VarChar(1000)
+  image       String?
+  type        ProductType @default(vetement)
+
+  parent   ProductCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  parentId String?
+  children ProductCategory[] @relation("CategoryTree")
+
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+  showInMenu Boolean @default(true)
+
+  seoTitle       String? @db.VarChar(160)
+  seoDescription String? @db.VarChar(320)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@index([isActive, sortOrder])
+  @@index([parentId])
+  @@map("product_categories")
+}
+
+model Collection {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String  @db.VarChar(120)
+  subtitle    String? @db.VarChar(200)
+  description String? @db.VarChar(2000)
+  image       String?
+  coverImage  String?
+
+  isActive   Boolean @default(true)
+  isFeatured Boolean @default(false)
+  sortOrder  Int     @default(0)
+
+  seoTitle       String? @db.VarChar(160)
+  seoDescription String? @db.VarChar(320)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("collections")
+}
+
+model Product {
+  id   String @id @default(cuid())
+  name String @db.VarChar(200)
+  slug String @unique
+
+  // Univers (homme/femme/traditionnel/moderne) — filtre historique
+  category Category
+
+  // Categorie commerciale administrable (pret-a-porter, boubous, chaussures…)
+  productCategory ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId      String?
+
+  productType  ProductType      @default(vetement)
+  availability AvailabilityType @default(on_order)
+
+  basePrice Decimal @db.Decimal(12, 2)
+
+  // promoPrice null = pas de promotion en cours
+  promoPrice Decimal? @db.Decimal(12, 2)
+
+  mainImage String?
+  images    String[] @default([])
+  videoUrl  String?
+
+  // Tailles du pret-a-porter historique (S-XXL)
+  availableSizes Size[] @default([])
+  // Tailles libres : pointures ("40", "41"…), "Unique", tailles enfant…
+  sizes          String[] @default([])
+
+  // [{ name: string, hex: string, image?: string }]
+  colors Json @default("[]")
+  // [{ color?: string, size?: string, stock: number, sku?: string }]
+  variants Json @default("[]")
+
+  isCustomAvailable Boolean @default(false)
+  customPriceImpact Decimal @default(0) @db.Decimal(12, 2)
+
+  // [{ name: string, price: number }]
+  options Json @default("[]")
+
+  shortDescription String? @db.VarChar(300)
+  description      String? @db.VarChar(4000)
+  materials        String[] @default([])
+  careInstructions String?  @db.VarChar(1000)
+  // [{ label: string, value: string }] — coupe, doublure, origine…
+  details          Json     @default("[]")
+  tags             String[] @default([])
+
+  productionTime Int @default(7)
+
+  hasStock      Boolean @default(false)
+  stockQuantity Int?
+
+  isFeatured Boolean @default(false)
+  salesCount Int     @default(0)
+
+  seoTitle       String? @db.VarChar(160)
+  seoDescription String? @db.VarChar(320)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders      Order[]
+  orderItems  OrderItem[]
+  collections Collection[]
+  reviews     Review[]
+
+  @@index([category, isActive])
+  @@index([categoryId, isActive])
+  @@index([isActive, createdAt])
+  @@index([isActive, isFeatured])
+  @@index([name])
+  @@map("products")
+}
+
+// ---------------------------------------------------------------------------
+// Commandes
+// ---------------------------------------------------------------------------
+
+model ShippingZone {
+  id          String  @id @default(cuid())
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(300)
+  fee         Decimal @db.Decimal(12, 2)
+  // Livraison offerte au-dela de ce montant (null = jamais)
+  freeAbove   Decimal? @db.Decimal(12, 2)
+  delayText   String?  @db.VarChar(100)
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([isActive, sortOrder])
+  @@map("shipping_zones")
+}
+
+model PromoCode {
+  id             String    @id @default(cuid())
+  code           String    @unique @db.VarChar(40)
+  description    String?   @db.VarChar(200)
+  type           PromoType
+  value          Decimal   @db.Decimal(12, 2)
+  minOrderAmount Decimal?  @db.Decimal(12, 2)
+  maxUses        Int?
+  usedCount      Int       @default(0)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  isActive       Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([isActive])
+  @@map("promo_codes")
+}
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique
+
+  // Jeton public de suivi : permet a un invite de consulter sa commande.
+  trackingToken String? @unique
+
+  source OrderSource @default(web)
+
+  // --- Compatibilite : premiere ligne de la commande (parcours historique) ---
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+
+  // { name, slug, category, mainImage, basePrice }
+  productSnapshot Json?
+
+  // [{ name: string, price: number }]
+  selectedOptions Json @default("[]")
+
+  // Tailles du pret-a-porter ou "sur-mesure" ; null pour une commande multi-articles
+  size String? @db.VarChar(20)
+
+  // { shoulders, chest, waist, hips, garmentLength, notes }
+  measurements Json?
+
+  // --- Articles (panier unifie) ---
+  items OrderItem[]
+
+  // { fullName, phone, email }
+  customer Json
+
+  // { line1, line2?, city, zone?, country, notes? }
+  shippingAddress Json?
+  deliveryMethod  DeliveryMethod @default(livraison)
+  shippingZone    ShippingZone?  @relation(fields: [shippingZoneId], references: [id], onDelete: SetNull)
+  shippingZoneId  String?
+
+  // Montants — tous calcules cote serveur
+  basePrice       Decimal @db.Decimal(12, 2)
+  optionsPrice    Decimal @default(0) @db.Decimal(12, 2)
+  customSurcharge Decimal @default(0) @db.Decimal(12, 2)
+  subtotal        Decimal @default(0) @db.Decimal(12, 2)
+  shippingFee     Decimal @default(0) @db.Decimal(12, 2)
+  discountAmount  Decimal @default(0) @db.Decimal(12, 2)
+  totalPrice      Decimal @db.Decimal(12, 2)
+  // Acompte attendu pour lancer la confection
+  depositAmount   Decimal @default(0) @db.Decimal(12, 2)
+
+  promoCode   PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  promoCodeId String?
+  // Code saisi, conserve meme si le code promo est supprime
+  discountCode String? @db.VarChar(40)
+
+  // Mode de paiement choisi au checkout (l'encaissement reel est dans Payment)
+  paymentMethod PaymentMethod?
+
+  status        OrderStatus   @default(pending)
+  paymentStatus PaymentStatus @default(non_paye)
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientId String?
+
+  assignedTailor       String?        @db.VarChar(100)
+  productionStartDate  DateTime?
+  expectedDeliveryDate DateTime?
+  workshopStatus       WorkshopStatus @default(en_attente)
+
+  notes      String? @db.VarChar(1000)
+  adminNotes String? @db.VarChar(2000)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments Payment[]
+
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([userId])
+  @@index([clientId])
+  @@index([productId])
+  @@index([workshopStatus])
+  @@index([expectedDeliveryDate])
+  @@map("orders")
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+
+  // { name, slug, category, mainImage, basePrice, productType }
+  productSnapshot Json
+  name            String  @db.VarChar(200)
+  size            String? @db.VarChar(30)
+  color           String? @db.VarChar(60)
+  quantity        Int     @default(1)
+
+  unitPrice       Decimal @db.Decimal(12, 2)
+  optionsPrice    Decimal @default(0) @db.Decimal(12, 2)
+  customSurcharge Decimal @default(0) @db.Decimal(12, 2)
+  lineTotal       Decimal @db.Decimal(12, 2)
+
+  // [{ name: string, price: number }]
+  selectedOptions Json @default("[]")
+  // { shoulders, chest, waist, hips, garmentLength, notes } si sur-mesure
+  measurements    Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model Payment {
+  id String @id @default(cuid())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientId String?
+
+  amount        Decimal       @db.Decimal(12, 2)
+  paymentMethod PaymentMethod
+  paymentDate   DateTime      @default(now())
+  // Reference de transaction du prestataire (Wave, Orange Money…)
+  reference     String?       @db.VarChar(120)
+  notes         String?       @db.VarChar(500)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId, createdAt])
+  @@index([clientId])
+  @@index([paymentMethod])
+  @@index([paymentDate])
+  @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// Contenu & marketing
+// ---------------------------------------------------------------------------
+
+// Reglages du site, administrables : bandeau, hero, sections de l'accueil,
+// modes de paiement, reseaux sociaux, Instagram, SEO… Une ligne par cle.
+model Setting {
+  key       String   @id @db.VarChar(60)
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+// Avis clients. Jamais inventes : saisis par l'admin a partir d'un retour
+// reel, ou deposes par un client, puis approuves avant affichage.
+model Review {
+  id         String  @id @default(cuid())
+  authorName String  @db.VarChar(100)
+  authorCity String? @db.VarChar(100)
+  rating     Int
+  title      String? @db.VarChar(150)
+  content    String  @db.VarChar(2000)
+  // "site", "whatsapp", "instagram", "google" — d'ou vient le retour
+  source     String  @default("site") @db.VarChar(30)
+  orderNumber String? @db.VarChar(30)
+
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId    String?
+
+  isApproved Boolean @default(false)
+  isFeatured Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isApproved, isFeatured])
+  @@index([productId, isApproved])
+  @@map("reviews")
+}
+
+// Demande de creation sur mesure deposee depuis le site.
+model CustomRequest {
+  id          String  @id @default(cuid())
+  fullName    String  @db.VarChar(100)
+  phone       String  @db.VarChar(30)
+  email       String? @db.VarChar(255)
+  garmentType String? @db.VarChar(100)
+  occasion    String? @db.VarChar(150)
+  description String  @db.VarChar(3000)
+  budget      String? @db.VarChar(60)
+  deadline    DateTime?
+  images      String[] @default([])
+  measurements Json?
+
+  status     CustomRequestStatus @default(nouvelle)
+  adminNotes String?             @db.VarChar(2000)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@map("custom_requests")
+}
+
+// Panier enregistre au checkout avec le consentement du client, pour relance.
+model AbandonedCart {
+  id      String  @id @default(cuid())
+  email   String  @db.VarChar(255)
+  phone   String? @db.VarChar(30)
+  // [{ productId, name, slug, size, color, quantity, unitPrice }]
+  items   Json
+  total   Decimal @db.Decimal(12, 2)
+  consent Boolean @default(false)
+
+  recoveredAt DateTime?
+  remindedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([createdAt])
+  @@map("abandoned_carts")
 }
