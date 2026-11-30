@@ -33,8 +33,8 @@ export default function CartToast() {
         leaving ? "animate-toast-out" : "animate-toast-in"
       }`}
     >
-      <div className="bg-white rounded-lg shadow-2xl border border-[#E8E4E0] p-4 flex items-center gap-3">
-        <div className="w-14 h-14 rounded bg-[#E8E4E0] overflow-hidden flex-shrink-0">
+      <div className="bg-paper  shadow-2xl border border-sand p-4 flex items-center gap-3">
+        <div className="w-14 h-14  bg-sand overflow-hidden flex-shrink-0">
           {lastAddedItem.mainImage && (
             <img
               src={imgSrc}
@@ -44,22 +44,22 @@ export default function CartToast() {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] text-[#C9A45C] uppercase tracking-[0.15em] mb-0.5">
+          <p className="text-[10px] text-gold uppercase tracking-[0.15em] mb-0.5">
             Ajouté au panier
           </p>
-          <p className="text-sm text-[#0D0D0D] font-medium truncate">
+          <p className="text-sm text-ink font-medium truncate">
             {lastAddedItem.name}
           </p>
           <button
             onClick={() => setIsCartOpen(true)}
-            className="text-xs text-[#C9A45C] hover:text-[#A67C3D] mt-1 transition-colors"
+            className="text-xs text-gold hover:text-gold-deep mt-1 transition-colors"
           >
             Voir le panier →
           </button>
         </div>
         <button
           onClick={() => setVisible(false)}
-          className="text-[#999] hover:text-[#0D0D0D] transition-colors flex-shrink-0"
+          className="text-clay hover:text-ink transition-colors flex-shrink-0"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

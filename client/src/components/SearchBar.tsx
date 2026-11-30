@@ -93,12 +93,12 @@ export default function SearchBar({ isMobile = false }: { isMobile?: boolean }) 
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setIsOpen(true)}
           placeholder="Qu'est-ce que vous cherchez ?"
-          className={`w-full bg-[#F5F5F5] border border-[#E8E4E0] text-[#0D0D0D] text-sm placeholder:text-[#999] focus:outline-none focus:border-[#C9A45C] focus:ring-1 focus:ring-[#C9A45C]/20 transition-colors ${
-            isMobile ? "py-2.5 pl-10 pr-4 rounded" : "py-2 pl-10 pr-4 rounded-full"
+          className={`w-full bg-ivory border border-sand text-ink text-sm placeholder:text-clay focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/20 transition-colors ${
+            isMobile ? "py-2.5 pl-10 pr-4 " : "py-2 pl-10 pr-4 -full"
           }`}
         />
         <svg
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#999]"
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-clay"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -112,16 +112,16 @@ export default function SearchBar({ isMobile = false }: { isMobile?: boolean }) 
         </svg>
         {isLoading && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <div className="w-4 h-4 border-2 border-[#E8E4E0] border-t-[#C9A45C] rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-sand border-t-gold -full animate-spin" />
           </div>
         )}
       </div>
 
       {/* Results dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-[#E8E4E0] rounded shadow-lg z-50 overflow-hidden animate-fadeIn">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-paper border border-sand  shadow-lg z-50 overflow-hidden animate-fadeIn">
           {results.length === 0 ? (
-            <div className="px-4 py-6 text-center text-sm text-[#999]">
+            <div className="px-4 py-6 text-center text-sm text-clay">
               Aucun resultat pour &quot;{debouncedQuery}&quot;
             </div>
           ) : (
@@ -134,10 +134,10 @@ export default function SearchBar({ isMobile = false }: { isMobile?: boolean }) 
                     setIsOpen(false);
                     setQuery("");
                   }}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-[#F5F5F5] transition-colors border-b border-[#E8E4E0] last:border-b-0"
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-ivory transition-colors border-b border-sand last:border-b-0"
                 >
                   {/* Thumbnail */}
-                  <div className="w-10 h-10 bg-[#E8E4E0] rounded overflow-hidden flex-shrink-0">
+                  <div className="w-10 h-10 bg-sand  overflow-hidden flex-shrink-0">
                     {getImageUrl(product.mainImage) ? (
                       <img
                         src={getImageUrl(product.mainImage)!}
@@ -156,8 +156,8 @@ export default function SearchBar({ isMobile = false }: { isMobile?: boolean }) 
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[#0D0D0D] truncate">{product.name}</p>
-                    <p className="text-xs text-[#C9A45C] mt-0.5">
+                    <p className="text-sm text-ink truncate">{product.name}</p>
+                    <p className="text-xs text-gold mt-0.5">
                       {(product.promoPrice || product.basePrice)?.toLocaleString("fr-FR")} F
                     </p>
                   </div>
@@ -175,7 +175,7 @@ export default function SearchBar({ isMobile = false }: { isMobile?: boolean }) 
                   setIsOpen(false);
                   setQuery("");
                 }}
-                className="block px-4 py-3 text-center text-sm text-[#C9A45C] font-medium hover:bg-[#F5F5F5] transition-colors border-t border-[#E8E4E0]"
+                className="block px-4 py-3 text-center text-sm text-gold font-medium hover:bg-ivory transition-colors border-t border-sand"
               >
                 Voir tous les resultats
               </Link>

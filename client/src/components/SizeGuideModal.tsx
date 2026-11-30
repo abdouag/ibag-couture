@@ -13,6 +13,40 @@ const SIZE_CHART = [
 
 type Tab = "chart" | "measure" | "recommend";
 
+// Pointures (EU) et longueur du pied en cm
+const SHOE_CHART = [
+  { eu: "39", cm: "24.5", uk: "5.5" }, { eu: "40", cm: "25.0", uk: "6.5" }, { eu: "41", cm: "25.5", uk: "7" },
+  { eu: "42", cm: "26.5", uk: "8" }, { eu: "43", cm: "27.0", uk: "9" }, { eu: "44", cm: "28.0", uk: "9.5" },
+  { eu: "45", cm: "28.5", uk: "10.5" }, { eu: "46", cm: "29.5", uk: "11" },
+];
+
+function ShoeChartTable() {
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-clay">Mesurez votre pied du talon au bout du gros orteil, debout, en fin de journée.</p>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b-2 border-sand">
+            <th className="py-3 px-3 text-left text-xs tracking-[0.2em] uppercase text-clay font-medium">EU</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium">Pied (cm)</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium">UK</th>
+          </tr>
+        </thead>
+        <tbody>
+          {SHOE_CHART.map((row) => (
+            <tr key={row.eu} className="border-b border-sand/70">
+              <td className="py-3 px-3"><span className="inline-flex items-center justify-center w-10 h-10 bg-ink text-ivory">{row.eu}</span></td>
+              <td className="py-3 px-3 text-center text-cocoa">{row.cm}</td>
+              <td className="py-3 px-3 text-center text-cocoa">{row.uk}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-clay">Entre deux pointures, choisissez la plus grande : nos chaussures sont en cuir et se font au pied.</p>
+    </div>
+  );
+}
+
 function findRecommendedSize(chest: number, waist: number, hips: number) {
   let bestSize = "";
   let bestScore = Infinity;
@@ -39,12 +73,12 @@ function SizeChartTable({ availableSizes }: { availableSizes?: string[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm md:text-base">
         <thead>
-          <tr className="border-b-2 border-stone-200">
-            <th className="py-3 px-3 text-left text-xs tracking-[0.2em] uppercase text-stone-400 font-medium">Taille</th>
-            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-stone-400 font-medium">Poitrine</th>
-            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-stone-400 font-medium">Taille</th>
-            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-stone-400 font-medium">Hanches</th>
-            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-stone-400 font-medium hidden sm:table-cell">Épaules</th>
+          <tr className="border-b-2 border-sand">
+            <th className="py-3 px-3 text-left text-xs tracking-[0.2em] uppercase text-clay font-medium">Taille</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium">Poitrine</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium">Taille</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium">Hanches</th>
+            <th className="py-3 px-3 text-center text-xs tracking-[0.2em] uppercase text-clay font-medium hidden sm:table-cell">Épaules</th>
           </tr>
         </thead>
         <tbody>
@@ -53,23 +87,23 @@ function SizeChartTable({ availableSizes }: { availableSizes?: string[] }) {
             return (
               <tr
                 key={row.size}
-                className={`border-b border-stone-100 transition-colors ${
-                  isAvailable ? "hover:bg-amber-50/50" : "opacity-40"
+                className={`border-b border-sand/70 transition-colors ${
+                  isAvailable ? "hover:bg-ivory" : "opacity-40"
                 }`}
               >
                 <td className="py-3.5 px-3">
-                  <span className={`inline-flex items-center justify-center w-10 h-10 rounded-sm font-medium text-base ${
+                  <span className={`inline-flex items-center justify-center w-10 h-10  font-medium text-base ${
                     isAvailable
-                      ? "bg-stone-900 text-white"
-                      : "bg-stone-200 text-stone-400"
+                      ? "bg-ink text-ivory"
+                      : "bg-sand text-clay"
                   }`}>
                     {row.size}
                   </span>
                 </td>
-                <td className="py-3.5 px-3 text-center text-stone-700">{row.chest[0]}–{row.chest[1]} cm</td>
-                <td className="py-3.5 px-3 text-center text-stone-700">{row.waist[0]}–{row.waist[1]} cm</td>
-                <td className="py-3.5 px-3 text-center text-stone-700">{row.hips[0]}–{row.hips[1]} cm</td>
-                <td className="py-3.5 px-3 text-center text-stone-700 hidden sm:table-cell">{row.shoulders[0]}–{row.shoulders[1]} cm</td>
+                <td className="py-3.5 px-3 text-center text-cocoa">{row.chest[0]}–{row.chest[1]} cm</td>
+                <td className="py-3.5 px-3 text-center text-cocoa">{row.waist[0]}–{row.waist[1]} cm</td>
+                <td className="py-3.5 px-3 text-center text-cocoa">{row.hips[0]}–{row.hips[1]} cm</td>
+                <td className="py-3.5 px-3 text-center text-cocoa hidden sm:table-cell">{row.shoulders[0]}–{row.shoulders[1]} cm</td>
               </tr>
             );
           })}
@@ -86,44 +120,44 @@ function BodyDiagram() {
         {/* Body silhouette */}
         <path
           d="M140 40 C140 40 155 40 160 55 C165 70 160 85 160 85 L165 95 C175 100 195 110 200 120 L215 150 C220 160 218 165 210 165 L195 160 L185 155 L180 170 L182 240 L190 310 L188 370 C188 380 178 385 170 385 L155 385 C150 385 148 380 148 375 L150 310 L145 260 L140 310 L138 375 C138 380 135 385 130 385 L115 385 C107 385 97 380 97 370 L95 310 L103 240 L105 170 L100 155 L90 160 L75 165 C67 165 65 160 70 150 L85 120 C90 110 110 100 120 95 L125 85 C125 85 120 70 125 55 C130 40 140 40 140 40 Z"
-          fill="#F5F0EB"
-          stroke="#A8A29E"
+          fill="#EFE8DC"
+          stroke="#8A6E58"
           strokeWidth="1.5"
         />
         {/* Head */}
-        <circle cx="140" cy="25" r="20" fill="#F5F0EB" stroke="#A8A29E" strokeWidth="1.5" />
+        <circle cx="140" cy="25" r="20" fill="#EFE8DC" stroke="#8A6E58" strokeWidth="1.5" />
 
         {/* Shoulder line */}
-        <line x1="85" y1="118" x2="195" y2="118" stroke="#B45309" strokeWidth="2" strokeDasharray="6 3" />
-        <circle cx="85" cy="118" r="4" fill="#B45309" />
-        <circle cx="195" cy="118" r="4" fill="#B45309" />
+        <line x1="85" y1="118" x2="195" y2="118" stroke="#B49A68" strokeWidth="2" strokeDasharray="6 3" />
+        <circle cx="85" cy="118" r="4" fill="#B49A68" />
+        <circle cx="195" cy="118" r="4" fill="#B49A68" />
 
         {/* Chest line */}
-        <line x1="98" y1="155" x2="182" y2="155" stroke="#B45309" strokeWidth="2" strokeDasharray="6 3" />
-        <circle cx="98" cy="155" r="4" fill="#B45309" />
-        <circle cx="182" cy="155" r="4" fill="#B45309" />
+        <line x1="98" y1="155" x2="182" y2="155" stroke="#B49A68" strokeWidth="2" strokeDasharray="6 3" />
+        <circle cx="98" cy="155" r="4" fill="#B49A68" />
+        <circle cx="182" cy="155" r="4" fill="#B49A68" />
 
         {/* Waist line */}
-        <line x1="103" y1="200" x2="177" y2="200" stroke="#B45309" strokeWidth="2" strokeDasharray="6 3" />
-        <circle cx="103" cy="200" r="4" fill="#B45309" />
-        <circle cx="177" cy="200" r="4" fill="#B45309" />
+        <line x1="103" y1="200" x2="177" y2="200" stroke="#B49A68" strokeWidth="2" strokeDasharray="6 3" />
+        <circle cx="103" cy="200" r="4" fill="#B49A68" />
+        <circle cx="177" cy="200" r="4" fill="#B49A68" />
 
         {/* Hips line */}
-        <line x1="97" y1="240" x2="183" y2="240" stroke="#B45309" strokeWidth="2" strokeDasharray="6 3" />
-        <circle cx="97" cy="240" r="4" fill="#B45309" />
-        <circle cx="183" cy="240" r="4" fill="#B45309" />
+        <line x1="97" y1="240" x2="183" y2="240" stroke="#B49A68" strokeWidth="2" strokeDasharray="6 3" />
+        <circle cx="97" cy="240" r="4" fill="#B49A68" />
+        <circle cx="183" cy="240" r="4" fill="#B49A68" />
 
         {/* Labels */}
-        <text x="218" y="122" fill="#78716C" fontSize="12" fontFamily="sans-serif">Épaules</text>
-        <text x="205" y="159" fill="#78716C" fontSize="12" fontFamily="sans-serif">Poitrine</text>
-        <text x="200" y="204" fill="#78716C" fontSize="12" fontFamily="sans-serif">Taille</text>
-        <text x="206" y="244" fill="#78716C" fontSize="12" fontFamily="sans-serif">Hanches</text>
+        <text x="218" y="122" fill="#382B23" fontSize="12" fontFamily="sans-serif">Épaules</text>
+        <text x="205" y="159" fill="#382B23" fontSize="12" fontFamily="sans-serif">Poitrine</text>
+        <text x="200" y="204" fill="#382B23" fontSize="12" fontFamily="sans-serif">Taille</text>
+        <text x="206" y="244" fill="#382B23" fontSize="12" fontFamily="sans-serif">Hanches</text>
 
         {/* Connecting lines to labels */}
-        <line x1="195" y1="118" x2="215" y2="118" stroke="#D6D3D1" strokeWidth="1" />
-        <line x1="182" y1="155" x2="202" y2="155" stroke="#D6D3D1" strokeWidth="1" />
-        <line x1="177" y1="200" x2="197" y2="200" stroke="#D6D3D1" strokeWidth="1" />
-        <line x1="183" y1="240" x2="203" y2="240" stroke="#D6D3D1" strokeWidth="1" />
+        <line x1="195" y1="118" x2="215" y2="118" stroke="#D8C9B5" strokeWidth="1" />
+        <line x1="182" y1="155" x2="202" y2="155" stroke="#D8C9B5" strokeWidth="1" />
+        <line x1="177" y1="200" x2="197" y2="200" stroke="#D8C9B5" strokeWidth="1" />
+        <line x1="183" y1="240" x2="203" y2="240" stroke="#D8C9B5" strokeWidth="1" />
       </svg>
 
       <div className="w-full grid grid-cols-2 gap-3">
@@ -133,30 +167,30 @@ function BodyDiagram() {
           { label: "Taille", desc: "Au creux naturel de la taille" },
           { label: "Hanches", desc: "Au niveau le plus fort des hanches" },
         ].map((m) => (
-          <div key={m.label} className="p-3 bg-stone-50 rounded-sm border border-stone-100">
-            <p className="text-sm font-medium text-stone-800 mb-0.5">{m.label}</p>
-            <p className="text-xs text-stone-500 leading-snug">{m.desc}</p>
+          <div key={m.label} className="p-3 bg-ivory  border border-sand/70">
+            <p className="text-sm font-medium text-ink mb-0.5">{m.label}</p>
+            <p className="text-xs text-clay leading-snug">{m.desc}</p>
           </div>
         ))}
       </div>
 
-      <div className="w-full p-4 bg-amber-50 border border-amber-100 rounded-sm">
-        <p className="text-sm text-amber-800 font-medium mb-2">Conseils de mesure</p>
-        <ul className="text-xs text-amber-700 space-y-1.5">
+      <div className="w-full p-4 bg-ivory border border-sand ">
+        <p className="text-sm text-ink font-medium mb-2">Conseils de mesure</p>
+        <ul className="text-xs text-cocoa space-y-1.5">
           <li className="flex items-start gap-2">
-            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0" />
             Utilisez un mètre ruban souple
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0" />
             Tenez-vous droit, bras le long du corps
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0" />
             Ne serrez pas trop le ruban
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
+            <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0" />
             Faites-vous aider si possible
           </li>
         </ul>
@@ -183,7 +217,7 @@ function SizeRecommender() {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-clay">
         Entrez vos mensurations et nous vous recommanderons la taille idéale.
       </p>
 
@@ -194,7 +228,7 @@ function SizeRecommender() {
           { label: "Tour de hanches", value: hips, setter: setHips, placeholder: "ex: 98" },
         ].map((field) => (
           <div key={field.label}>
-            <label className="block text-sm font-medium text-stone-700 mb-1.5">{field.label}</label>
+            <label className="block text-sm font-medium text-cocoa mb-1.5">{field.label}</label>
             <div className="relative">
               <input
                 type="number"
@@ -203,9 +237,9 @@ function SizeRecommender() {
                 value={field.value}
                 onChange={(e) => { field.setter(e.target.value); setResult(null); }}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-3 pr-12 border border-stone-300 rounded-sm text-stone-800 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-colors"
+                className="w-full px-4 py-3 pr-12 border border-sand  text-ink focus:outline-none focus:border-ink transition-colors"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-stone-400">cm</span>
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-clay">cm</span>
             </div>
           </div>
         ))}
@@ -214,22 +248,22 @@ function SizeRecommender() {
       <button
         onClick={handleRecommend}
         disabled={!allFilled}
-        className={`w-full py-3.5 text-sm tracking-[0.15em] uppercase font-medium rounded-sm transition-all duration-300 ${
+        className={`w-full py-3.5 text-sm tracking-[0.15em] uppercase font-medium  transition-all duration-300 ${
           allFilled
-            ? "bg-stone-900 text-white hover:bg-stone-800 cursor-pointer"
-            : "bg-stone-200 text-stone-400 cursor-not-allowed"
+            ? "bg-ink text-ivory hover:bg-cocoa cursor-pointer"
+            : "bg-sand text-clay cursor-not-allowed"
         }`}
       >
         Trouver ma taille
       </button>
 
       {result && (
-        <div className="animate-fadeIn text-center p-6 bg-gradient-to-b from-amber-50 to-white border border-amber-200 rounded-sm">
-          <p className="text-sm text-stone-500 mb-2">Taille recommandée</p>
-          <span className="inline-flex items-center justify-center w-16 h-16 bg-stone-900 text-white text-2xl font-luxury rounded-sm shadow-lg">
+        <div className="animate-fadeIn text-center p-6 bg-gradient-to-b from-ivory to-paper border border-sand ">
+          <p className="text-sm text-clay mb-2">Taille recommandée</p>
+          <span className="inline-flex items-center justify-center w-16 h-16 bg-ink text-ivory text-2xl font-luxury  shadow-lg">
             {result}
           </span>
-          <p className="text-xs text-stone-400 mt-3">
+          <p className="text-xs text-clay mt-3">
             En cas de doute entre deux tailles, optez pour la taille supérieure.
           </p>
         </div>
@@ -241,30 +275,35 @@ function SizeRecommender() {
 export default function SizeGuideModal({
   availableSizes,
   isCustomAvailable,
+  type = "vetement",
 }: {
   availableSizes?: string[];
   isCustomAvailable?: boolean;
+  type?: "vetement" | "chaussure" | "accessoire";
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("chart");
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: "chart", label: "Tableau" },
-    { key: "measure", label: "Comment mesurer" },
-    { key: "recommend", label: "Ma taille" },
-  ];
+  const tabs: { key: Tab; label: string }[] =
+    type === "chaussure"
+      ? [{ key: "chart", label: "Pointures" }]
+      : [
+          { key: "chart", label: "Tableau" },
+          { key: "measure", label: "Comment mesurer" },
+          { key: "recommend", label: "Ma taille" },
+        ];
 
   return (
     <>
       {/* Trigger button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 text-sm text-amber-700 hover:text-amber-800 transition-colors duration-200 cursor-pointer group"
+        className="inline-flex items-center gap-2 text-[12px] text-ink hover:text-gold underline-offset-4 transition-colors duration-200 cursor-pointer group"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
         </svg>
-        <span className="group-hover:underline underline-offset-4">Guide de taille</span>
+        <span className="group-hover:underline underline-offset-4">{type === "chaussure" ? "Guide des pointures" : "Guide des tailles"}</span>
       </button>
 
       {/* Modal */}
@@ -277,35 +316,35 @@ export default function SizeGuideModal({
           />
 
           {/* Panel */}
-          <div className="relative bg-white w-full max-w-xl max-h-[85vh] overflow-hidden rounded-sm shadow-2xl animate-scaleIn flex flex-col">
+          <div className="relative bg-white w-full max-w-xl max-h-[85vh] overflow-hidden  shadow-2xl animate-scaleIn flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-stone-200">
-              <h2 className="text-xl md:text-2xl font-luxury text-stone-900">Guide de taille</h2>
+            <div className="flex items-center justify-between px-6 py-5 border-b border-sand">
+              <h2 className="text-xl md:text-2xl font-luxury text-ink">Guide de taille</h2>
               <button
                 onClick={() => setIsOpen(false)}
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-stone-100 transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-sand-light transition-colors"
               >
-                <svg className="w-5 h-5 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                <svg className="w-5 h-5 text-clay" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
             {/* Tabs */}
-            <div className="flex border-b border-stone-200 px-6">
+            <div className="flex border-b border-sand px-6">
               {tabs.map((tab) => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={`px-4 py-3 text-sm font-medium transition-colors relative ${
                     activeTab === tab.key
-                      ? "text-stone-900"
-                      : "text-stone-400 hover:text-stone-600"
+                      ? "text-ink"
+                      : "text-clay hover:text-cocoa"
                   }`}
                 >
                   {tab.label}
                   {activeTab === tab.key && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-700" />
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gold" />
                   )}
                 </button>
               ))}
@@ -313,18 +352,19 @@ export default function SizeGuideModal({
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              {activeTab === "chart" && (
+              {activeTab === "chart" && type === "chaussure" && <ShoeChartTable />}
+              {activeTab === "chart" && type !== "chaussure" && (
                 <div className="space-y-4">
-                  <p className="text-sm text-stone-500">
+                  <p className="text-sm text-clay">
                     Toutes les mesures sont en centimètres (cm). Comparez vos mensurations au tableau ci-dessous.
                   </p>
                   <SizeChartTable availableSizes={availableSizes} />
                   {isCustomAvailable && (
-                    <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-100 rounded-sm">
-                      <svg className="w-5 h-5 text-amber-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+                    <div className="flex items-center gap-3 p-4 bg-ivory border border-sand ">
+                      <svg className="w-5 h-5 text-cocoa flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                       </svg>
-                      <p className="text-sm text-stone-700">
+                      <p className="text-sm text-cocoa">
                         Ce modèle est aussi disponible <strong>sur-mesure</strong> pour un ajustement parfait.
                       </p>
                     </div>

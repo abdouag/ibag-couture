@@ -31,10 +31,10 @@ export default async function SimilarProducts({ category, currentProductId }: Pr
   if (products.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16 border-t border-[#E8E4E0]">
+    <section className="py-12 md:py-16 border-t border-sand">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <p className="text-[11px] tracking-[0.3em] uppercase text-[#C9A45C] mb-2">Vous aimerez aussi</p>
-        <h2 className="font-luxury text-2xl md:text-3xl text-[#0D0D0D] mb-8">Dans le même esprit</h2>
+        <p className="text-[11px] tracking-[0.3em] uppercase text-gold mb-2">Vous aimerez aussi</p>
+        <h2 className="font-luxury text-2xl md:text-3xl text-ink mb-8">Dans le même esprit</h2>
 
         {/* Mobile : defilement horizontal avec accroche ; desktop : grille */}
         <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-hide lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:pb-0">

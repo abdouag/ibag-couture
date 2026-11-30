@@ -153,7 +153,7 @@ export default function HeroDynamicGallery({
               }}
               className={`w-2 h-2 rounded-full transition-all duration-500 ${
                 idx === currentIndex
-                  ? "bg-[#C9A45C] w-6"
+                  ? "bg-gold w-6"
                   : "bg-white/30 hover:bg-white/60"
               }`}
               aria-label={`Voir image ${idx + 1}`}

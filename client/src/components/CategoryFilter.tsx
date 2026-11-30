@@ -44,13 +44,13 @@ function CategoryFilterInner({ categories, productCounts }: CategoryFilterProps)
             onClick={() => handleFilter(category)}
             className={`whitespace-nowrap py-4 text-[11px] uppercase tracking-[0.2em] border-b-2 -mb-px transition-colors duration-300 ${
               isActive
-                ? "border-[#0D0D0D] text-[#0D0D0D]"
-                : "border-transparent text-[#999] hover:text-[#0D0D0D]"
+                ? "border-ink text-ink"
+                : "border-transparent text-clay hover:text-ink"
             }`}
           >
             {category.charAt(0).toUpperCase() + category.slice(1)}
             {category !== "tous" && count > 0 && (
-              <span className="ml-1.5 text-[#C9A45C] tabular-nums">{count}</span>
+              <span className="ml-1.5 text-gold tabular-nums">{count}</span>
             )}
           </button>
         );
