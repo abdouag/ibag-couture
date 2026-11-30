@@ -121,7 +121,7 @@ export type PaymentOption = {
 };
 
 export type HomepageSectionKey =
-  | "categories" | "new" | "bestsellers" | "collections" | "look" | "craft" | "custom" | "house" | "reviews" | "instagram";
+  | "categories" | "new" | "showcases" | "bestsellers" | "collections" | "look" | "craft" | "custom" | "house" | "reviews" | "instagram";
 
 export type PublicSettings = {
   announcement: { enabled: boolean; text: string; link: string; linkLabel: string };

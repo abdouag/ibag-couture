@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconArrow } from "@/components/Icons";
 
 type Props = {
   eyebrow?: string;
@@ -13,7 +14,7 @@ type Props = {
 export default function SectionHeading({ eyebrow, title, text, href, linkLabel = "Tout voir", align = "left", tone = "light" }: Props) {
   const titleColor = tone === "dark" ? "text-ivory" : "text-ink";
   const textColor = tone === "dark" ? "text-ivory/65" : "text-cocoa/80";
-  const linkColor = tone === "dark" ? "text-ivory border-ivory/50 hover:text-gold hover:border-gold" : "text-ink border-ink hover:text-gold hover:border-gold";
+  const linkColor = tone === "dark" ? "text-ivory hover:text-gold" : "text-ink hover:text-gold-text";
 
   return (
     <div className={`flex items-end justify-between gap-6 mb-8 md:mb-12 ${align === "center" ? "flex-col items-center text-center" : ""}`}>
@@ -23,8 +24,8 @@ export default function SectionHeading({ eyebrow, title, text, href, linkLabel =
         {text && <p className={`mt-4 text-[15px] md:text-base leading-relaxed ${textColor}`}>{text}</p>}
       </div>
       {href && (
-        <Link href={href} className={`hidden sm:inline-block flex-shrink-0 text-[11px] tracking-[0.2em] uppercase border-b pb-1 transition-colors ${linkColor}`}>
-          {linkLabel}
+        <Link href={href} className={`hidden sm:inline-flex items-center gap-2 flex-shrink-0 text-[13px] transition-colors ${linkColor}`}>
+          {linkLabel} <IconArrow className="w-4 h-4" />
         </Link>
       )}
     </div>

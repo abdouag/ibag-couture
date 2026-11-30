@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/home/Hero";
 import Reassurance from "@/components/home/Reassurance";
 import CategoryTiles from "@/components/home/CategoryTiles";
+import CategoryShowcases from "@/components/home/CategoryShowcases";
 import ProductRail from "@/components/home/ProductRail";
 import CollectionsBlock from "@/components/home/CollectionsBlock";
 import ShopTheLook from "@/components/home/ShopTheLook";
@@ -33,13 +34,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const DEFAULT_SECTIONS: { key: HomepageSectionKey; enabled: boolean }[] = [
-  { key: "categories", enabled: true },
   { key: "new", enabled: true },
+  { key: "categories", enabled: true },
+  { key: "showcases", enabled: true },
   { key: "bestsellers", enabled: true },
   { key: "collections", enabled: true },
+  { key: "custom", enabled: true },
   { key: "look", enabled: true },
   { key: "craft", enabled: true },
-  { key: "custom", enabled: true },
   { key: "house", enabled: true },
   { key: "reviews", enabled: true },
   { key: "instagram", enabled: true },
@@ -65,7 +67,17 @@ export default async function Home() {
   ]);
 
   const products: Product[] = smart.items;
-  const sections = settings?.homepage.sections?.length ? settings.homepage.sections : DEFAULT_SECTIONS;
+  const stored = settings?.homepage.sections?.length ? settings.homepage.sections : DEFAULT_SECTIONS;
+  // Une cle ajoutee apres l'enregistrement des reglages est inseree a sa
+  // place par defaut, pour que l'admin la voie sans rien ressaisir.
+  const sections = [...stored];
+  for (const def of DEFAULT_SECTIONS) {
+    if (!sections.some((s) => s.key === def.key)) {
+      const after = DEFAULT_SECTIONS.indexOf(def) - 1;
+      const anchor = after >= 0 ? sections.findIndex((s) => s.key === DEFAULT_SECTIONS[after].key) : -1;
+      sections.splice(anchor + 1, 0, def);
+    }
+  }
 
   // Nouveautes : produits de moins de 30 jours ; a defaut les 8 derniers ajoutes
   const recent = onlyRecent(newest.items);
@@ -105,6 +117,8 @@ export default async function Home() {
     switch (key) {
       case "categories":
         return <CategoryTiles key={key} categories={buildMenuTree(categories)} products={products} />;
+      case "showcases":
+        return <CategoryShowcases key={key} categories={buildMenuTree(categories)} products={products} />;
       case "new":
         return (
           <ProductRail key={key} eyebrow="Nouveautés" title="Les dernières pièces" href="/collections?sort=new" linkLabel="Toutes les nouveautés" products={newProducts} eagerCount={2} />

@@ -28,6 +28,7 @@ const TABS: { key: Tab; label: string }[] = [
 
 const SECTION_LABELS: Record<string, string> = {
   categories: "Nos univers (catégories)",
+  showcases: "Rails par catégorie (onglets + bannières)",
   new: "Nouveautés",
   bestsellers: "Incontournables / sélection",
   collections: "Collections du moment",

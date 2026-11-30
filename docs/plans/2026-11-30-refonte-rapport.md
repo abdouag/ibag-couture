@@ -34,6 +34,19 @@
 
 Nouvelles sections : Catégories, Collections, Codes promo, Avis clients, Demandes sur mesure, Paniers abandonnés, Réglages du site (8 onglets). Formulaire produit étendu (champs catalogue partagés création/édition). Commandes multi-articles dans la liste et le détail. Tableau de bord commercial (CA 30 j, panier moyen, meilleures ventes réelles, file des actions).
 
+### Passe design (après retour « le design peut être amélioré » et référence gorbi-sn.com)
+
+Référence analysée : boutique dense et commerciale (header sur une ligne, hero court, rails produits par catégorie avec onglets, bannières de catégorie, « Tout voir → », strip de réassurance). Repris dans notre direction, en plus sobre :
+
+- Header sur une ligne : logo et wordmark à gauche, navigation au centre, recherche et outils à droite ; mega menu sous la ligne.
+- Hero plus court (72 vh), colonne photo élargie, filet or, étiquette « achetable » (nom + prix de la pièce portée, lien vers la fiche), masquée sur mobile.
+- Nouvelle section **Rails par catégorie** (clé `showcases`, activable et ordonnable dans l'admin) : un rail par catégorie principale ayant au moins 4 produits actifs, onglets par sous-catégorie ou par univers, « Tout voir → », et entre deux rails une **bannière de catégorie** construite à partir de l'image et de la description de la catégorie (Admin › Catégories).
+- Une seule bande sombre après le hero ; or réservé aux accents (filet, puces, eyebrows) et contraste des eyebrows corrigé sur ivoire ; motif tissé redessiné, réservé au pied de page.
+- Fiche produit : une action primaire, une secondaire, WhatsApp en lien ; libellés et accordéons en bas de casse serif.
+- Plus de zoom au survol, badges plus sobres, une seule courbe d'animation.
+
+Capture de la référence : `docs/captures/reference-gorbi-desktop.png`.
+
 ## 2. Vérifications effectuées
 
 - `tsc --noEmit` : 0 erreur. `next build` : voir section 5.

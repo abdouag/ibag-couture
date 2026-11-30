@@ -32,7 +32,6 @@ type NavItem = {
 const ANNOUNCEMENT_STORAGE_KEY = "ibag-announcement-dismissed";
 
 const buildNav = (categories: CategorySummary[], collections: CollectionSummary[]): NavItem[] => [
-  { key: "home", label: "Accueil", href: "/" },
   ...categories.map((category) => ({
     key: category.slug,
     label: category.name,
@@ -137,15 +136,15 @@ export default function Header({ categories, collections, announcement, store }:
 
   const activePanel = nav.find((item) => item.key === openPanel && item.panel);
   const whatsapp = whatsappLink(store?.whatsapp, "Bonjour Ibag Couture, j'ai une question.");
+  const iconButton = "relative inline-flex items-center justify-center w-10 h-10 text-ink hover:text-gold-text transition-colors";
 
   return (
     <>
       <div className={`sticky top-0 z-50 ${isScrolled ? "shadow-[0_1px_0_rgba(17,17,17,0.08),0_8px_24px_-16px_rgba(17,17,17,0.25)]" : ""}`}>
-        {/* Bandeau d'annonce (administrable) */}
         {showAnnouncement && announcement && (
           <div role="region" aria-label="Annonce" className="bg-ink text-ivory/85">
             <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center relative">
-              <p className="text-[11px] sm:text-xs tracking-[0.08em] text-center pr-8 leading-snug">
+              <p className="text-[12px] text-center pr-8 leading-snug">
                 {announcement.text}
                 {announcement.link && announcement.linkLabel && (
                   <Link href={announcement.link} className="ml-2 text-gold underline-offset-4 hover:underline">
@@ -153,60 +152,63 @@ export default function Header({ categories, collections, announcement, store }:
                   </Link>
                 )}
               </p>
-              <button
-                onClick={dismissAnnouncement}
-                aria-label="Fermer le bandeau"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-ivory/60 hover:text-ivory"
-              >
+              <button onClick={dismissAnnouncement} aria-label="Fermer le bandeau" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-ivory/60 hover:text-ivory">
                 <IconClose className="w-3.5 h-3.5" strokeWidth={2} />
               </button>
             </div>
           </div>
         )}
 
-        <header className="bg-paper/95 backdrop-blur-sm border-b border-sand" onMouseLeave={closePanelSoon}>
-          {/* Rangee principale : outils | logo | compte, favoris, panier */}
+        <header className="relative bg-paper/95 backdrop-blur-sm border-b border-sand" onMouseLeave={closePanelSoon}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center h-16 md:h-[76px]">
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setIsMenuOpen(true)}
-                  className="lg:hidden p-2.5 -ml-2 text-ink hover:text-gold"
-                  aria-label="Ouvrir le menu"
-                  aria-expanded={isMenuOpen}
-                >
-                  <IconMenu className="w-6 h-6" />
-                </button>
-                <button
-                  onClick={() => setIsSearchOpen((v) => !v)}
-                  className="lg:hidden p-2.5 text-ink hover:text-gold"
-                  aria-label="Rechercher"
-                  aria-expanded={isSearchOpen}
-                >
-                  <IconSearch className="w-[22px] h-[22px]" />
-                </button>
-                <div className="hidden lg:block w-full max-w-xs">
-                  <SearchBar />
-                </div>
-              </div>
-
-              <Link href="/" className="flex items-center justify-center px-3" aria-label="Ibag Couture — accueil">
-                <img src="/logo.png" alt="Ibag Couture" className="h-12 md:h-16 w-auto object-contain" />
+            <div className="flex items-center h-16 lg:h-[72px] gap-4">
+              {/* Gauche : burger (mobile) + logo */}
+              <button onClick={() => setIsMenuOpen(true)} className={`${iconButton} lg:hidden -ml-2`} aria-label="Ouvrir le menu" aria-expanded={isMenuOpen}>
+                <IconMenu className="w-6 h-6" />
+              </button>
+              <Link href="/" className="flex items-center gap-3 flex-shrink-0" aria-label="Ibag Couture — accueil">
+                <img src="/logo.png" alt="" className="h-10 lg:h-11 w-auto object-contain" />
+                <span className="hidden sm:block lg:hidden xl:block font-serif text-[22px] leading-none text-ink tracking-wide">
+                  Ibag <span className="italic font-light">Couture</span>
+                </span>
               </Link>
 
-              <div className="flex items-center justify-end gap-0.5 sm:gap-2">
+              {/* Centre : navigation desktop */}
+              <nav aria-label="Navigation principale" className="hidden lg:flex flex-1 justify-center">
+                <ul className="flex items-center gap-6 xl:gap-7">
+                  {nav.map((item) => {
+                    const isActive = pathname.startsWith(item.href);
+                    return (
+                      <li key={item.key} onMouseEnter={() => (item.panel ? openPanelNow(item.key) : openPanelNow(null))} onFocus={() => item.panel && openPanelNow(item.key)}>
+                        <Link
+                          href={item.href}
+                          className={`relative inline-flex items-center h-[72px] text-[13px] whitespace-nowrap transition-colors ${isActive || openPanel === item.key ? "text-ink" : "text-cocoa hover:text-ink"}`}
+                        >
+                          {item.label}
+                          <span className={`absolute left-0 right-0 bottom-0 h-px bg-gold transition-opacity ${isActive || openPanel === item.key ? "opacity-100" : "opacity-0"}`} />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              {/* Droite : recherche, compte, favoris, panier */}
+              <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+                <div className="hidden xl:block w-56 mr-3">
+                  <SearchBar />
+                </div>
+                <button onClick={() => setIsSearchOpen((v) => !v)} className={`${iconButton} xl:hidden`} aria-label="Rechercher" aria-expanded={isSearchOpen}>
+                  <IconSearch className="w-[22px] h-[22px]" />
+                </button>
+
                 <div className="relative" ref={accountMenuRef}>
                   {user ? (
-                    <button
-                      onClick={() => setIsAccountMenuOpen((v) => !v)}
-                      className="p-2.5 text-ink hover:text-gold"
-                      aria-label="Mon compte"
-                      aria-expanded={isAccountMenuOpen}
-                    >
+                    <button onClick={() => setIsAccountMenuOpen((v) => !v)} className={iconButton} aria-label="Mon compte" aria-expanded={isAccountMenuOpen}>
                       <IconUser className="w-[22px] h-[22px]" />
                     </button>
                   ) : (
-                    <Link href="/login" className="p-2.5 inline-flex text-ink hover:text-gold" aria-label="Connexion">
+                    <Link href="/login" className={iconButton} aria-label="Connexion">
                       <IconUser className="w-[22px] h-[22px]" />
                     </Link>
                   )}
@@ -230,15 +232,13 @@ export default function Header({ categories, collections, announcement, store }:
                         ))}
                       </div>
                       <div className="border-t border-sand pt-1">
-                        <button onClick={handleLogout} className="w-full text-left px-5 py-2.5 text-sm text-promo hover:bg-ivory">
-                          Déconnexion
-                        </button>
+                        <button onClick={handleLogout} className="w-full text-left px-5 py-2.5 text-sm text-promo hover:bg-ivory">Déconnexion</button>
                       </div>
                     </div>
                   )}
                 </div>
 
-                <Link href="/favoris" className="relative p-2.5 inline-flex text-ink hover:text-gold" aria-label="Mes favoris">
+                <Link href="/favoris" className={iconButton} aria-label="Mes favoris">
                   <IconHeart className="w-[22px] h-[22px]" filled={favorites.isHydrated && favorites.count > 0} />
                   {favorites.isHydrated && favorites.count > 0 && (
                     <span className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-gold text-ink text-[10px] font-medium flex items-center justify-center">
@@ -247,7 +247,7 @@ export default function Header({ categories, collections, announcement, store }:
                   )}
                 </Link>
 
-                <button onClick={() => setIsCartOpen(true)} className="relative p-2.5 text-ink hover:text-gold" aria-label="Panier">
+                <button onClick={() => setIsCartOpen(true)} className={`${iconButton} -mr-2`} aria-label="Panier">
                   <IconBag className="w-[22px] h-[22px]" />
                   {isHydrated && totalItems > 0 && (
                     <span className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-ink text-ivory text-[10px] font-medium flex items-center justify-center">
@@ -259,67 +259,31 @@ export default function Header({ categories, collections, announcement, store }:
             </div>
 
             {isSearchOpen && (
-              <div className="lg:hidden pb-3 animate-fadeIn">
+              <div className="xl:hidden pb-3 animate-fadeIn">
                 <SearchBar isMobile />
               </div>
             )}
           </div>
 
-          {/* Navigation desktop + mega menu */}
-          <nav aria-label="Navigation principale" className="hidden lg:block border-t border-sand/70">
-            <div className="max-w-7xl mx-auto px-8">
-              <ul className="flex items-center justify-center gap-9 h-11">
-                {nav.map((item) => {
-                  const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-                  return (
-                    <li
-                      key={item.key}
-                      onMouseEnter={() => (item.panel ? openPanelNow(item.key) : openPanelNow(null))}
-                      onFocus={() => item.panel && openPanelNow(item.key)}
-                    >
-                      <Link
-                        href={item.href}
-                        className={`relative inline-flex items-center h-11 text-[11px] uppercase tracking-[0.18em] transition-colors ${
-                          isActive || openPanel === item.key ? "text-ink" : "text-cocoa hover:text-ink"
-                        }`}
-                      >
-                        {item.label}
-                        <span
-                          className={`absolute left-0 right-0 -bottom-px h-px bg-gold transition-opacity ${
-                            isActive || openPanel === item.key ? "opacity-100" : "opacity-0"
-                          }`}
-                        />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {activePanel && (
-              <div
-                className="absolute left-0 right-0 bg-paper border-t border-sand shadow-[0_32px_48px_-24px_rgba(17,17,17,0.3)] animate-fadeIn"
-                onMouseEnter={() => openPanelNow(activePanel.key)}
-              >
-                <div className="max-w-7xl mx-auto px-8 py-9">
-                  {activePanel.panel === "category" && activePanel.category && (
-                    <MegaCategory category={activePanel.category} collections={collections} />
-                  )}
-                  {activePanel.panel === "collections" && <MegaCollections collections={collections} />}
-                </div>
+          {/* Mega menu */}
+          {activePanel && (
+            <div className="hidden lg:block absolute left-0 right-0 top-full bg-paper border-t border-sand shadow-[0_32px_48px_-24px_rgba(17,17,17,0.3)] animate-fadeIn" onMouseEnter={() => openPanelNow(activePanel.key)}>
+              <div className="max-w-7xl mx-auto px-8 py-9">
+                {activePanel.panel === "category" && activePanel.category && <MegaCategory category={activePanel.category} collections={collections} />}
+                {activePanel.panel === "collections" && <MegaCollections collections={collections} />}
               </div>
-            )}
-          </nav>
+            </div>
+          )}
         </header>
       </div>
 
-      {/* Menu mobile : tiroir plein ecran */}
+      {/* Menu mobile */}
       {isMenuOpen && (
         <div className="fixed inset-0 z-[70] lg:hidden">
           <div className="absolute inset-0 bg-ink/50 animate-fadeInBackdrop" onClick={() => setIsMenuOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-[88%] max-w-sm bg-paper flex flex-col animate-slideInLeft">
             <div className="flex items-center justify-between h-16 px-5 border-b border-sand">
-              <img src="/logo.png" alt="Ibag Couture" className="h-10 w-auto" />
+              <span className="font-serif text-xl text-ink">Ibag <span className="italic font-light">Couture</span></span>
               <button onClick={() => setIsMenuOpen(false)} className="p-2 -mr-2 text-ink" aria-label="Fermer le menu">
                 <IconClose className="w-6 h-6" />
               </button>
@@ -327,6 +291,9 @@ export default function Header({ categories, collections, announcement, store }:
 
             <div className="flex-1 overflow-y-auto">
               <ul className="py-2">
+                <li className="border-b border-sand/60">
+                  <Link href="/" onClick={() => setIsMenuOpen(false)} className="block px-5 py-4 font-serif text-[22px] text-ink">Accueil</Link>
+                </li>
                 {nav.map((item) => {
                   const children = item.category?.children || [];
                   const hasPanel = item.panel === "category" || (item.panel === "collections" && collections.length > 0);
@@ -334,20 +301,11 @@ export default function Header({ categories, collections, announcement, store }:
                   return (
                     <li key={item.key} className="border-b border-sand/60">
                       <div className="flex items-stretch">
-                        <Link
-                          href={item.href}
-                          onClick={() => setIsMenuOpen(false)}
-                          className="flex-1 px-5 py-4 font-serif text-[22px] text-ink"
-                        >
+                        <Link href={item.href} onClick={() => setIsMenuOpen(false)} className="flex-1 px-5 py-4 font-serif text-[22px] text-ink">
                           {item.label}
                         </Link>
                         {hasPanel && (
-                          <button
-                            onClick={() => setMobileExpanded(expanded ? null : item.key)}
-                            className="px-5 text-clay"
-                            aria-label={expanded ? `Replier ${item.label}` : `Déplier ${item.label}`}
-                            aria-expanded={expanded}
-                          >
+                          <button onClick={() => setMobileExpanded(expanded ? null : item.key)} className="px-5 text-clay" aria-label={expanded ? `Replier ${item.label}` : `Déplier ${item.label}`} aria-expanded={expanded}>
                             <IconChevron className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`} />
                           </button>
                         )}
@@ -356,28 +314,20 @@ export default function Header({ categories, collections, announcement, store }:
                         <div className="px-5 pb-4 animate-fadeIn">
                           {item.panel === "category" && item.category && (
                             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-cocoa">
-                              <Link href={item.href} onClick={() => setIsMenuOpen(false)} className="text-ink">
-                                Tout voir
-                              </Link>
+                              <Link href={item.href} onClick={() => setIsMenuOpen(false)} className="text-ink">Tout voir</Link>
                               {children.map((child) => (
-                                <Link key={child._id} href={`/categorie/${child.slug}`} onClick={() => setIsMenuOpen(false)}>
-                                  {child.name}
-                                </Link>
+                                <Link key={child._id} href={`/categorie/${child.slug}`} onClick={() => setIsMenuOpen(false)}>{child.name}</Link>
                               ))}
                               {item.category.type === "vetement" &&
                                 Object.entries(UNIVERSE_LABELS).map(([slug, label]) => (
-                                  <Link key={slug} href={`${item.href}?univers=${slug}`} onClick={() => setIsMenuOpen(false)}>
-                                    {label}
-                                  </Link>
+                                  <Link key={slug} href={`${item.href}?univers=${slug}`} onClick={() => setIsMenuOpen(false)}>{label}</Link>
                                 ))}
                             </div>
                           )}
                           {item.panel === "collections" && (
                             <div className="grid grid-cols-1 gap-2.5 text-sm text-cocoa">
                               {collections.map((collection) => (
-                                <Link key={collection._id} href={`/collections/${collection.slug}`} onClick={() => setIsMenuOpen(false)}>
-                                  {collection.name}
-                                </Link>
+                                <Link key={collection._id} href={`/collections/${collection.slug}`} onClick={() => setIsMenuOpen(false)}>{collection.name}</Link>
                               ))}
                             </div>
                           )}
@@ -389,23 +339,15 @@ export default function Header({ categories, collections, announcement, store }:
               </ul>
 
               <div className="px-5 py-5 space-y-3 text-sm">
-                <Link href="/favoris" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa">
-                  <IconHeart className="w-5 h-5" /> Mes favoris
-                </Link>
-                <Link href="/suivi" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa">
-                  <IconBag className="w-5 h-5" /> Suivre ma commande
-                </Link>
+                <Link href="/favoris" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconHeart className="w-5 h-5" /> Mes favoris</Link>
+                <Link href="/suivi" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconBag className="w-5 h-5" /> Suivre ma commande</Link>
                 {user ? (
                   <>
-                    <Link href="/account" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa">
-                      <IconUser className="w-5 h-5" /> {user.fullName || "Mon compte"}
-                    </Link>
+                    <Link href="/account" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconUser className="w-5 h-5" /> {user.fullName || "Mon compte"}</Link>
                     <button onClick={handleLogout} className="text-promo">Déconnexion</button>
                   </>
                 ) : (
-                  <Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa">
-                    <IconUser className="w-5 h-5" /> Connexion / Créer un compte
-                  </Link>
+                  <Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconUser className="w-5 h-5" /> Connexion / Créer un compte</Link>
                 )}
               </div>
             </div>
@@ -437,7 +379,7 @@ function MegaCategory({ category, collections }: { category: CategorySummary; co
         <p className="eyebrow mb-4">{category.name}</p>
         <ul className="space-y-2.5 text-sm">
           <li>
-            <Link href={`/categorie/${category.slug}`} className="text-ink hover:text-gold">
+            <Link href={`/categorie/${category.slug}`} className="text-ink hover:text-gold-text">
               Tout voir
             </Link>
           </li>
@@ -524,7 +466,7 @@ function MegaCollections({ collections }: { collections: CollectionSummary[] }) 
                 />
               )}
             </div>
-            <p className="font-serif text-lg text-ink group-hover:text-gold">{collection.name}</p>
+            <p className="font-serif text-lg text-ink group-hover:text-gold-text">{collection.name}</p>
             {collection.subtitle && <p className="text-xs text-clay mt-0.5">{collection.subtitle}</p>}
           </Link>
         );

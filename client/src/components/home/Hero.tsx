@@ -36,12 +36,12 @@ export default function Hero({ hero, products }: Props) {
   const [titleFirst, ...titleRest] = (hero.title || "").split("\n");
 
   return (
-    <section className="relative bg-ink overflow-hidden lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:min-h-[86vh]">
-      <div className="absolute inset-0 lg:relative lg:inset-auto lg:order-2 lg:min-h-[86vh]">
+    <section className="relative bg-ink overflow-hidden lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:min-h-[72vh]">
+      <div className="absolute inset-0 lg:relative lg:inset-auto lg:order-2 lg:min-h-[72vh]">
         <HeroMedia images={images} videoUrl={videoUrl} posterUrl={hero.posterUrl} />
       </div>
 
-      <div className="relative z-20 min-h-[80vh] md:min-h-[86vh] lg:min-h-0 flex items-end lg:items-center lg:order-1">
+      <div className="relative z-20 min-h-[72vh] md:min-h-[76vh] lg:min-h-0 flex items-end lg:items-center lg:order-1">
         <div className="w-full px-5 sm:px-8 lg:px-12 xl:px-20 pb-16 md:pb-24 lg:py-24">
           <span className="block rule-gold mb-6" aria-hidden="true" />
           {hero.eyebrow && <p className="eyebrow mb-5">{hero.eyebrow}</p>}

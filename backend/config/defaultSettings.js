@@ -37,13 +37,14 @@ const DEFAULT_SETTINGS = {
   // Sections de l'accueil : ordre et visibilite
   homepage: {
     sections: [
-      { key: 'categories', enabled: true },
       { key: 'new', enabled: true },
+      { key: 'categories', enabled: true },
+      { key: 'showcases', enabled: true },
       { key: 'bestsellers', enabled: true },
       { key: 'collections', enabled: true },
+      { key: 'custom', enabled: true },
       { key: 'look', enabled: true },
       { key: 'craft', enabled: true },
-      { key: 'custom', enabled: true },
       { key: 'house', enabled: true },
       { key: 'reviews', enabled: true },
       { key: 'instagram', enabled: true },

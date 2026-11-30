@@ -79,7 +79,7 @@ export default function HeroMedia({ images, videoUrl, posterUrl, interval = 7000
       {images[index]?.href && (
         <Link
           href={images[index].href as string}
-          className="absolute z-20 top-4 right-4 lg:top-auto lg:right-auto lg:left-8 lg:bottom-8 inline-flex items-center gap-3 bg-paper/95 text-ink pl-3 pr-4 py-2 text-[12px] hover:bg-paper transition-colors"
+          className="absolute z-20 lg:left-8 lg:bottom-8 hidden lg:inline-flex items-center gap-3 bg-paper/95 text-ink pl-3 pr-4 py-2 text-[12px] hover:bg-paper transition-colors"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-gold" aria-hidden="true" />
           <span className="max-w-[200px] truncate">{images[index].label}</span>
