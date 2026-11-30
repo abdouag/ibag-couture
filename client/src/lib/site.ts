@@ -176,7 +176,11 @@ export async function fetchJson<T>(path: string, options: FetchOptions = {}): Pr
     }
     return (await res.json()) as T;
   } catch (error) {
-    console.error(`[site] ${path} injoignable :`, (error as Error).message);
+    // Next signale par une exception qu'une page doit etre rendue a la
+    // demande (fetch sans cache pendant le prerendu) : on la laisse remonter.
+    const err = error as Error & { digest?: string };
+    if (err?.digest === "DYNAMIC_SERVER_USAGE" || err?.message?.includes("Dynamic server usage")) throw error;
+    console.error(`[site] ${path} injoignable :`, err?.message);
     return null;
   }
 }
