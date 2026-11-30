@@ -31,7 +31,7 @@ export default function CraftSection({ craft, products }: Props) {
                 <img
                   src={cloudinaryUrl(image, { w: 700 })}
                   alt={points[index]?.title || "Détail de confection"}
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+                  className="w-full h-full object-cover transition-transform duration-700"
                   loading="lazy"
                 />
               </div>

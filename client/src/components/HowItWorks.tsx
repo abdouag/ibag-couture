@@ -35,7 +35,7 @@ export default function HowItWorks({ productionTime = 7, isCustomAvailable = tru
 
   return (
     <section aria-labelledby="how-it-works" className="border-t border-sand pt-8 lg:pt-10">
-      <h2 id="how-it-works" className="text-[11px] tracking-[0.3em] uppercase text-clay mb-6">
+      <h2 id="how-it-works" className="font-serif text-[19px] text-ink mb-6">
         Comment ça marche
       </h2>
       <ol className="space-y-6">

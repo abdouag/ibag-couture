@@ -72,10 +72,10 @@ export default function SizeGuidePage() {
             <li key={m.label} className="bg-paper border border-sand p-4"><p className="text-sm text-ink mb-1">{m.label}</p><p className="text-xs text-cocoa/80 leading-relaxed">{m.text}</p></li>
           ))}
         </ul>
-        <div className="bg-ink text-ivory p-6 md:p-8 pattern-adinkra">
+        <div className="bg-ink text-ivory p-6 md:p-8">
           <p className="font-serif text-2xl mb-2">Un doute ?</p>
           <p className="text-ivory/70 text-sm mb-5">Envoyez-nous vos mesures ou une photo sur WhatsApp : une couturière vous confirme la taille. Et si l’ajustement n’est pas parfait, les retouches sont incluses.</p>
-          <Link href="/contact" className="btn-gold">Nous écrire</Link>
+          <Link href="/contact" className="btn-ivory">Nous écrire</Link>
         </div>
       </section>
       <Footer variant="compact" />

@@ -109,7 +109,7 @@ export default async function OrderTrackingPage({ params, searchParams }: Props)
 
         {/* Paiement de l'acompte */}
         {!cancelled && remainingDeposit > 0 && (
-          <section className="bg-ink text-ivory p-6 md:p-8 mb-10 pattern-adinkra">
+          <section className="bg-ink text-ivory p-6 md:p-8 mb-10">
             <p className="eyebrow mb-2">Acompte à régler</p>
             <p className="font-serif text-3xl mb-3">{formatPrice(remainingDeposit)} FCFA</p>
             {needsOnlineDeposit ? (
@@ -118,7 +118,7 @@ export default async function OrderTrackingPage({ params, searchParams }: Props)
                   {methodSetting?.instructions || `Réglez l’acompte par ${PAYMENT_LABELS[method]}`}
                   {merchant ? <> au <strong className="text-ivory">{merchant}</strong></> : null}, en indiquant la référence <strong className="text-ivory">{order.orderNumber}</strong>. Nous confirmons la réception et lançons la confection.
                 </p>
-                <a href={whatsappConfirm} target="_blank" rel="noopener noreferrer" className="btn-gold mt-5">
+                <a href={whatsappConfirm} target="_blank" rel="noopener noreferrer" className="btn-ivory mt-5">
                   <IconWhatsApp className="w-4 h-4" /> J’ai payé, prévenir l’atelier
                 </a>
               </>

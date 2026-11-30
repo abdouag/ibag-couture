@@ -32,12 +32,12 @@ export default async function CustomPage() {
           {heroImage && <img src={cloudinaryUrl(heroImage, { w: 1400 })} alt="Atelier Ibag Couture" className="absolute inset-0 w-full h-full object-cover object-[center_15%]" />}
           <div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent lg:bg-gradient-to-r lg:from-ink lg:to-transparent" />
         </div>
-        <div className="relative px-5 sm:px-8 lg:px-16 py-14 lg:py-24 flex flex-col justify-center pattern-adinkra lg:order-1">
+        <div className="relative px-5 sm:px-8 lg:px-16 py-14 lg:py-24 flex flex-col justify-center lg:order-1">
           <p className="eyebrow mb-4">Service sur mesure</p>
           <h1 className="font-serif text-[40px] md:text-[60px] leading-[1.02] mb-5">{settings?.homepage.custom.title || "Le service sur mesure"}</h1>
           <p className="text-ivory/70 text-[15px] md:text-lg leading-relaxed max-w-md mb-8">{settings?.homepage.custom.text}</p>
           <div className="flex flex-wrap gap-3">
-            <a href="#demande" className="btn-gold">Décrire mon projet</a>
+            <a href="#demande" className="btn-ivory">Décrire mon projet</a>
             <a href={whatsappLink(settings?.store.whatsapp, "Bonjour Ibag Couture, je souhaite une création sur mesure.")} target="_blank" rel="noopener noreferrer" className="btn-outline">
               <IconWhatsApp className="w-4 h-4" /> WhatsApp
             </a>
@@ -72,7 +72,7 @@ export default async function CustomPage() {
                 return (
                   <a key={p._id} href={`/produits/${p.slug}`} className="group block">
                     <div className="aspect-[3/4] overflow-hidden bg-sand-light mb-2">
-                      {img && <img src={cloudinaryUrl(img, { w: 400 })} alt={p.name} className="w-full h-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />}
+                      {img && <img src={cloudinaryUrl(img, { w: 400 })} alt={p.name} className="w-full h-full object-cover object-[center_12%]" loading="lazy" />}
                     </div>
                     <p className="text-xs text-ink line-clamp-1 group-hover:text-gold">{p.name}</p>
                   </a>

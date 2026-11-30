@@ -29,7 +29,7 @@ export default function WhatsAppFloat({ number }: { number?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Nous écrire sur WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-whatsapp text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)] hover:scale-105 transition-transform"
+      className="fixed bottom-5 right-5 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-whatsapp text-white shadow-[0_8px_24px_rgba(37,211,102,0.35)]"
     >
       <IconWhatsApp className="w-7 h-7" />
     </a>

@@ -60,7 +60,7 @@ export default function ProductCard({ product, eager = false, width = 600 }: Pro
               <img
                 src={cloudinaryUrl(main, { w: width })}
                 alt={product.name}
-                className="w-full h-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.03]"
+                className="w-full h-full object-cover object-[center_12%]"
                 loading={eager ? "eager" : "lazy"}
                 fetchPriority={eager ? "high" : undefined}
               />
@@ -82,34 +82,34 @@ export default function ProductCard({ product, eager = false, width = 600 }: Pro
           {(hasPromo || isNew || isLowStock) && (
             <div className="absolute top-3 left-3 flex flex-col gap-1">
               {hasPromo && (
-                <span className="bg-ink text-ivory text-[10px] tracking-[0.15em] uppercase px-2 py-1">
+                <span className="bg-ink text-ivory text-[11px] px-2 py-1">
                   −{Math.round((1 - product.promoPrice! / product.basePrice) * 100)} %
                 </span>
               )}
               {isNew && !hasPromo && (
-                <span className="bg-paper text-ink text-[10px] tracking-[0.15em] uppercase px-2 py-1">Nouveau</span>
+                <span className="bg-paper text-ink text-[11px] px-2 py-1">Nouveau</span>
               )}
               {isLowStock && (
-                <span className="bg-gold text-ink text-[10px] tracking-[0.15em] uppercase px-2 py-1">Dernières pièces</span>
+                <span className="bg-paper text-gold-text text-[11px] px-2 py-1">Dernières pièces</span>
               )}
             </div>
           )}
 
           {isOutOfStock && (
             <div className="absolute inset-0 bg-paper/70 flex items-center justify-center">
-              <span className="text-[11px] tracking-[0.2em] uppercase text-ink">Épuisé</span>
+              <span className="text-[12px] text-ink">Épuisé</span>
             </div>
           )}
 
           {/* Bandeau bas au survol : disponibilite */}
           <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 hidden md:block">
-            <span className="block bg-paper/95 text-center text-[10px] tracking-[0.2em] uppercase text-ink py-2.5">
+            <span className="block bg-paper/95 text-center text-[12px] text-ink py-2.5">
               {availabilityLabel}
             </span>
           </div>
         </div>
 
-        <p className="text-[10px] tracking-[0.2em] uppercase text-clay mb-1">{categoryLabel}</p>
+        <p className="text-[12px] text-clay mb-1">{categoryLabel}</p>
         <h3 className="font-serif text-[17px] md:text-[18px] text-ink leading-snug line-clamp-2 mb-1 group-hover:text-gold transition-colors">
           {product.name}
         </h3>

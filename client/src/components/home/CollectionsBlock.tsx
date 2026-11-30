@@ -8,9 +8,9 @@ export default function CollectionsBlock({ collections }: { collections: Collect
   if (items.length === 0) return null;
 
   return (
-    <section className="py-16 md:py-24 bg-ink text-ivory pattern-adinkra">
+    <section className="py-16 md:py-24 bg-paper border-y border-sand">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <SectionHeading eyebrow="Collections" title="Les collections du moment" href="/collections" linkLabel="Toutes les collections" tone="dark" />
+        <SectionHeading eyebrow="Collections" title="Les collections du moment" href="/collections" linkLabel="Toutes les collections" />
         <div className={`grid gap-4 md:gap-6 ${items.length === 1 ? "md:grid-cols-1" : items.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {items.map((collection, index) => {
             const image = collection.coverImage || collection.image;
@@ -21,7 +21,7 @@ export default function CollectionsBlock({ collections }: { collections: Collect
                     <img
                       src={cloudinaryUrl(image, { w: 800 })}
                       alt={collection.name}
-                      className="w-full h-full object-cover object-[center_15%] transition-transform duration-700 group-hover:scale-[1.04]"
+                      className="w-full h-full object-cover object-[center_15%]"
                       loading="lazy"
                     />
                   )}

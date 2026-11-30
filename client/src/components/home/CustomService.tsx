@@ -14,7 +14,7 @@ const STEPS = [
 export default function CustomService({ custom, whatsapp, fallbackImage }: Props) {
   const image = custom.image || fallbackImage;
   return (
-    <section className="bg-cocoa text-ivory pattern-adinkra">
+    <section className="bg-cocoa text-ivory">
       <div className="max-w-7xl mx-auto lg:grid lg:grid-cols-2">
         <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[560px] overflow-hidden">
           {image ? (
@@ -39,7 +39,7 @@ export default function CustomService({ custom, whatsapp, fallbackImage }: Props
             ))}
           </ol>
           <div className="flex flex-wrap gap-3">
-            <Link href="/sur-mesure" className="btn-gold">Démarrer mon projet</Link>
+            <Link href="/sur-mesure" className="btn-ivory">Démarrer mon projet</Link>
             <a href={whatsappLink(whatsapp, "Bonjour Ibag Couture, je souhaite une création sur mesure.")} target="_blank" rel="noopener noreferrer" className="btn-outline">
               <IconWhatsApp className="w-4 h-4" /> WhatsApp
             </a>

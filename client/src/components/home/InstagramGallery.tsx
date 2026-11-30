@@ -34,7 +34,7 @@ export default function InstagramGallery({ social }: Props) {
               rel="noopener noreferrer"
               className="group relative aspect-square overflow-hidden bg-sand-light"
             >
-              <img src={cloudinaryUrl(post.image, { w: 600 })} alt={post.alt || "Publication Instagram Ibag Couture"} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" loading="lazy" />
+              <img src={cloudinaryUrl(post.image, { w: 600 })} alt={post.alt || "Publication Instagram Ibag Couture"} className="w-full h-full object-cover" loading="lazy" />
               <span className="absolute inset-0 bg-ink/0 group-hover:bg-ink/30 transition-colors flex items-center justify-center">
                 <IconInstagram className="w-6 h-6 text-ivory opacity-0 group-hover:opacity-100 transition-opacity" />
               </span>

@@ -30,9 +30,9 @@ export default function FavoritesPage() {
                 <article key={item.productId} className="group relative">
                   <Link href={`/produits/${item.slug}`} className="block">
                     <div className="relative aspect-[3/4] overflow-hidden bg-sand-light mb-3">
-                      {item.mainImage && <img src={cloudinaryUrl(item.mainImage, { w: 600 })} alt={item.name} className="w-full h-full object-cover object-[center_12%] transition-transform duration-700 group-hover:scale-[1.03]" />}
+                      {item.mainImage && <img src={cloudinaryUrl(item.mainImage, { w: 600 })} alt={item.name} className="w-full h-full object-cover object-[center_12%]" />}
                     </div>
-                    {item.categoryLabel && <p className="text-[10px] tracking-[0.2em] uppercase text-clay mb-1">{item.categoryLabel}</p>}
+                    {item.categoryLabel && <p className="text-[12px] text-clay mb-1">{item.categoryLabel}</p>}
                     <h3 className="font-serif text-[17px] md:text-[18px] text-ink leading-snug line-clamp-2 mb-1 group-hover:text-gold">{item.name}</h3>
                     <p className="text-sm text-ink tabular-nums">
                       {formatPrice(promo ? item.promoPrice! : item.basePrice)} <span className="text-xs text-clay">FCFA</span>

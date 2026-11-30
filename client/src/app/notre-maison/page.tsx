@@ -51,12 +51,12 @@ export default async function HousePage() {
 
       {craft && <CraftSection craft={craft} products={items} />}
 
-      <section className="py-16 md:py-24 bg-ink text-ivory pattern-adinkra text-center">
+      <section className="py-16 md:py-24 bg-ink text-ivory text-center">
         <div className="max-w-2xl mx-auto px-5">
           <h2 className="font-serif text-[32px] md:text-[44px] mb-5">Venez nous rencontrer</h2>
           <p className="text-ivory/70 mb-8">Essayez nos pièces, choisissez vos tissus et prenez vos mesures à l’atelier de Pikine.</p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link href="/contact" className="btn-gold">Nous contacter</Link>
+            <Link href="/contact" className="btn-ivory">Nous contacter</Link>
             <Link href="/collections" className="btn-outline">Voir les créations</Link>
           </div>
         </div>

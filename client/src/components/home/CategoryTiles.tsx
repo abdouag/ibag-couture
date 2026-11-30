@@ -47,14 +47,14 @@ function Tile({ tile, className, large = false }: { tile: CategorySummary & { im
         <img
           src={cloudinaryUrl(tile.image, { w: large ? 1200 : 700 })}
           alt={tile.name}
-          className="absolute inset-0 w-full h-full object-cover object-[center_15%] opacity-95 transition-transform duration-700 group-hover:scale-[1.04]"
+          className="absolute inset-0 w-full h-full object-cover object-[center_15%] opacity-95"
           loading="lazy"
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
       <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6">
         <h3 className={`font-serif text-ivory ${large ? "text-3xl md:text-4xl" : "text-xl md:text-2xl"}`}>{tile.name}</h3>
-        <p className="text-ivory/60 text-[11px] tracking-[0.15em] uppercase mt-1">
+        <p className="text-ivory/65 text-[13px] mt-1">
           {tile.count} {tile.count > 1 ? "modèles" : "modèle"}
         </p>
       </div>

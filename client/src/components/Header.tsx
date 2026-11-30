@@ -496,7 +496,7 @@ function MegaCategory({ category, collections }: { category: CategorySummary; co
         className={`group relative overflow-hidden bg-sand-light aspect-[16/9] max-h-[260px] ${collections.length ? "col-span-4" : "col-span-7"}`}
       >
         {image && (
-          <img src={image} alt={category.name} className="absolute inset-0 w-full h-full object-cover object-[center_20%] transition-transform duration-700 group-hover:scale-[1.03]" />
+          <img src={image} alt={category.name} className="absolute inset-0 w-full h-full object-cover object-[center_20%]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -520,7 +520,7 @@ function MegaCollections({ collections }: { collections: CollectionSummary[] }) 
                 <img
                   src={cloudinaryUrl(image, { w: 600 })}
                   alt={collection.name}
-                  className="w-full h-full object-cover object-[center_15%] transition-transform duration-700 group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover object-[center_15%]"
                 />
               )}
             </div>

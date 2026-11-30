@@ -17,6 +17,7 @@
   --clay: #8A6E58;       /* texte tertiaire, légendes */
   --gold: #B49A68;       /* accents */
   --gold-deep: #8F7A4F;  /* accent au survol */
+  --gold-text: #7E6A41;  /* or lisible en texte sur ivoire (contraste ≥ 4.5) */
   --promo: #9C2F2F;      /* remises */
   --success: #2F6B4F;
   --whatsapp: #25D366;
@@ -40,7 +41,7 @@
 
   /* Rythme */
   --radius: 2px;
-  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -55,6 +56,7 @@
   --color-clay: var(--clay);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
+  --color-gold-text: var(--gold-text);
   --color-promo: var(--promo);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-deep: var(--whatsapp-deep);
@@ -101,8 +103,14 @@ html {
 /* Étiquette majuscule espacée, en or : au-dessus des titres */
 .eyebrow {
   font-size: 11px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
+  color: var(--gold-text);
+}
+/* Sur les surfaces sombres, l'or clair reste lisible */
+.bg-ink .eyebrow,
+.bg-cocoa .eyebrow,
+.eyebrow--light {
   color: var(--gold);
 }
 
@@ -173,6 +181,29 @@ html {
   background: rgba(255, 255, 255, 0.08);
 }
 
+/* Bouton clair sur fond sombre : la couleur reste dans l'image */
+.btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 32px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--radius);
+  background: var(--ivory);
+  color: var(--ink);
+  border: 1px solid var(--ivory);
+  transition: background 0.2s var(--ease-luxe), color 0.2s var(--ease-luxe);
+}
+.btn-ivory:hover {
+  background: var(--sand);
+  border-color: var(--sand);
+}
+
 /* Contour sombre : sur fond clair */
 .btn-ghost {
   background: transparent;
@@ -225,15 +256,11 @@ html {
   color: var(--clay);
 }
 
-/* Filigrane géométrique très léger, pour les sections sombres */
+/* Filigrane : treillis de losanges tres fin (inspire des tissages), reserve au
+   pied de page et au hero. Un seul motif, une seule opacite. */
 .pattern-adinkra {
-  background-image:
-    linear-gradient(45deg, rgba(216, 201, 181, 0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(216, 201, 181, 0.05) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(216, 201, 181, 0.05) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(216, 201, 181, 0.05) 75%);
-  background-size: 48px 48px;
-  background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23D8C9B5' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M28 2 54 28 28 54 2 28Z'/%3E%3Cpath d='M28 16 40 28 28 40 16 28Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
 }
 
 /* Filet or : séparateur discret */
@@ -361,11 +388,6 @@ button, a, input, select, textarea {
 
 .text-shadow-luxury { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3); }
 
-/* Utilitaires de survol conservés */
-.hover-scale { transition: transform 0.4s var(--ease-luxe); }
-.hover-scale:hover { transform: scale(1.02); }
-.hover-shadow { transition: box-shadow 0.4s var(--ease-luxe); }
-.hover-shadow:hover { box-shadow: 0 20px 40px -12px rgba(17, 17, 17, 0.15); }
 .backdrop-blur-luxury {
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);

@@ -43,7 +43,7 @@ export default async function CollectionsPage({ searchParams }: Props) {
               return (
                 <Link key={collection._id} href={`/collections/${collection.slug}`} className="group flex-shrink-0 w-[70%] sm:w-[45%] md:w-auto snap-start">
                   <div className="relative aspect-[5/4] overflow-hidden bg-cocoa">
-                    {image && <img src={cloudinaryUrl(image, { w: 700 })} alt={collection.name} className="w-full h-full object-cover object-[center_15%] transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />}
+                    {image && <img src={cloudinaryUrl(image, { w: 700 })} alt={collection.name} className="w-full h-full object-cover object-[center_15%]" loading="lazy" />}
                     <div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-4">
                       <p className="font-serif text-xl text-ivory">{collection.name}</p>

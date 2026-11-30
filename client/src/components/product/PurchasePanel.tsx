@@ -155,7 +155,7 @@ export default function PurchasePanel({ product, whatsapp, depositPercent = 50 }
       {colors.length > 0 && (
         <fieldset>
           <legend className="flex items-center justify-between w-full mb-3">
-            <span className="text-[11px] tracking-[0.25em] uppercase text-clay">Couleur</span>
+            <span className="text-[12px] text-clay">Couleur</span>
             {color && <span className="text-sm text-ink">{color}</span>}
           </legend>
           <div className="flex flex-wrap gap-2.5">
@@ -183,9 +183,7 @@ export default function PurchasePanel({ product, whatsapp, depositPercent = 50 }
       {(sizes.length > 0 || customAvailable) && (
         <fieldset>
           <legend className="flex items-center justify-between w-full mb-3">
-            <span className="text-[11px] tracking-[0.25em] uppercase text-clay">
-              {product.productType === "chaussure" ? "Pointure" : product.productType === "accessoire" ? "Taille" : "Taille"}
-            </span>
+            <span className="text-[12px] text-clay">{product.productType === "chaussure" ? "Pointure" : "Taille"}</span>
             {product.productType !== "accessoire" && (
               <SizeGuideModal availableSizes={standardSizes} isCustomAvailable={customAvailable} type={product.productType} />
             )}
@@ -230,7 +228,7 @@ export default function PurchasePanel({ product, whatsapp, depositPercent = 50 }
       {/* Mesures sur mesure */}
       {isCustom && (
         <div className="bg-paper border border-sand p-5 animate-fadeIn">
-          <p className="text-[11px] tracking-[0.25em] uppercase text-clay mb-1">Vos mesures (cm)</p>
+          <p className="text-[12px] text-clay mb-1">Vos mesures (cm)</p>
           <p className="text-xs text-cocoa/70 mb-4">Quatre mesures suffisent pour commencer ; nous affinons avec vous sur WhatsApp ou à l’atelier.</p>
           <div className="grid grid-cols-2 gap-3">
             {MEASURE_FIELDS.map((field) => (
@@ -267,7 +265,7 @@ export default function PurchasePanel({ product, whatsapp, depositPercent = 50 }
       {/* Options */}
       {options.length > 0 && (
         <fieldset>
-          <legend className="text-[11px] tracking-[0.25em] uppercase text-clay mb-3">Personnalisation</legend>
+          <legend className="text-[12px] text-clay mb-3">Personnalisation</legend>
           <ul className="divide-y divide-sand border-y border-sand">
             {options.map((option) => {
               const checked = selectedOptions.includes(option.name);
@@ -320,11 +318,11 @@ export default function PurchasePanel({ product, whatsapp, depositPercent = 50 }
             <button type="button" onClick={() => handleAdd(false)} className="btn-primary w-full !py-4">
               {added ? (<><IconCheck className="w-4 h-4" /> Ajouté au panier</>) : "Ajouter au panier"}
             </button>
-            <button type="button" onClick={() => handleAdd(true)} className="btn-gold w-full !py-4">
+            <button type="button" onClick={() => handleAdd(true)} className="btn-ghost w-full !py-4">
               Commander maintenant
             </button>
-            <a href={whatsappLink(whatsapp, whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => track.contact("whatsapp_product")} className="btn-whatsapp w-full">
-              <IconWhatsApp className="w-4 h-4" /> Commander via WhatsApp
+            <a href={whatsappLink(whatsapp, whatsappMessage)} target="_blank" rel="noopener noreferrer" onClick={() => track.contact("whatsapp_product")} className="flex items-center justify-center gap-2 py-2 text-[13px] text-cocoa hover:text-ink">
+              <IconWhatsApp className="w-4 h-4 text-whatsapp-deep" /> Une question sur ce modèle ? Écrivez-nous sur WhatsApp
             </a>
           </>
         )}
