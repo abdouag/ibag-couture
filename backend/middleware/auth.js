@@ -56,6 +56,27 @@ const protect = async (req, res, next) => {
 };
 
 /**
+ * Authentification facultative : attache `req.user` si un token valide est
+ * present, laisse passer sinon. Pour les routes publiques dont la reponse
+ * s'enrichit pour un admin (ex. : categories inactives avec ?all=true).
+ */
+const optionalAuth = async (req, res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer')) return next();
+  try {
+    const decoded = jwt.verify(header.split(' ')[1], config.jwtSecret);
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: { id: true, email: true, role: true, fullName: true, isActive: true },
+    });
+    if (user && user.isActive) req.user = user;
+  } catch {
+    // Token invalide ou expire : la requete reste anonyme
+  }
+  return next();
+};
+
+/**
  * Middleware de restriction par rôle
  * @param  {...string} roles - Rôles autorisés
  */
@@ -75,6 +96,7 @@ const adminOnly = restrictTo('admin');
 
 module.exports = {
   protect,
+  optionalAuth,
   restrictTo,
   adminOnly,
 };

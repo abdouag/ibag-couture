@@ -21,7 +21,7 @@ export default function PageLoader() {
 
   return (
     <div className="fixed top-0 left-0 right-0 z-[200] h-[2px]">
-      <div className="h-full bg-[#C9A45C] animate-page-loader" />
+      <div className="h-full bg-gold animate-page-loader" />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import AIProductModal from "@/components/admin/AIProductModal";
+import ProductExtendedFields, { emptyExtendedFields, extendedFromProduct, extendedToPayload, type ExtendedProductFields } from "@/components/admin/ProductExtendedFields";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -61,6 +62,7 @@ export default function EditProductPage() {
   }, [success, router]);
 
   const [showAI, setShowAI] = useState(false);
+  const [extended, setExtended] = useState<ExtendedProductFields>(emptyExtendedFields());
 
   const [form, setForm] = useState<ProductForm>({
     name: "",
@@ -107,6 +109,7 @@ export default function EditProductPage() {
               stockQuantity: product.stockQuantity != null ? product.stockQuantity.toString() : "",
               promoPrice: product.promoPrice != null ? product.promoPrice.toString() : "",
             });
+            setExtended(extendedFromProduct(product));
           } else {
             setNotFound(true);
           }
@@ -197,6 +200,7 @@ export default function EditProductPage() {
         hasStock: form.hasStock,
         stockQuantity: form.hasStock ? parseInt(form.stockQuantity) || 0 : null,
         promoPrice: form.promoPrice ? parseFloat(form.promoPrice) : null,
+        ...extendedToPayload(extended),
       };
 
       const res = await fetch(`${API_URL}/api/products/${productId}`, {
@@ -530,6 +534,8 @@ export default function EditProductPage() {
             )}
           </div>
         </div>
+
+        <ProductExtendedFields value={extended} onChange={setExtended} />
 
         {/* Options Card */}
         <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-6">

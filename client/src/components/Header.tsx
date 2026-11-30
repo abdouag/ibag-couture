@@ -1,66 +1,114 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
+import { useFavorites } from "@/contexts/FavoritesContext";
 import SearchBar from "@/components/SearchBar";
 import MiniCart from "@/components/MiniCart";
+import { cloudinaryUrl } from "@/lib/cloudinary";
+import { UNIVERSE_LABELS, whatsappLink, type CategorySummary, type CollectionSummary, type PublicSettings } from "@/lib/site";
+import { IconBag, IconChevron, IconClose, IconHeart, IconMenu, IconSearch, IconUser, IconWhatsApp } from "@/components/Icons";
 
-type User = {
-  _id: string;
-  email: string;
-  fullName?: string;
-  role: string;
+type User = { _id: string; email: string; fullName?: string; role: string };
+
+type Props = {
+  categories: CategorySummary[];
+  collections: CollectionSummary[];
+  announcement: PublicSettings["announcement"] | null;
+  store: PublicSettings["store"] | null;
+};
+
+type NavItem = {
+  key: string;
+  label: string;
+  href: string;
+  category?: CategorySummary;
+  /** Panneau deroulant : categories (univers + sous-categories) ou collections */
+  panel?: "category" | "collections";
 };
 
 const ANNOUNCEMENT_STORAGE_KEY = "ibag-announcement-dismissed";
 
-export default function Header() {
+const buildNav = (categories: CategorySummary[], collections: CollectionSummary[]): NavItem[] => [
+  ...categories.map((category) => ({
+    key: category.slug,
+    label: category.name,
+    href: `/categorie/${category.slug}`,
+    category,
+    panel: "category" as const,
+  })),
+  { key: "collections", label: "Collections", href: "/collections", panel: collections.length ? ("collections" as const) : undefined },
+  { key: "custom", label: "Sur mesure", href: "/sur-mesure" },
+];
+
+export default function Header({ categories, collections, announcement, store }: Props) {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<string | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const panelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { totalItems, setIsCartOpen, isHydrated } = useCart();
+  const favorites = useFavorites();
 
   const isAdmin = pathname.startsWith("/admin");
+  const nav = buildNav(categories, collections);
 
   useEffect(() => {
-    if (isAdmin) return;
+    if (isAdmin || !announcement?.enabled || !announcement.text) return;
     const dismissed = sessionStorage.getItem(ANNOUNCEMENT_STORAGE_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
     if (!dismissed) setShowAnnouncement(true);
-  }, [isAdmin]);
+  }, [isAdmin, announcement]);
 
   useEffect(() => {
     if (isAdmin) return;
-
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("user");
+      }
     }
-
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
     const handleClickOutside = (event: MouseEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
         setIsAccountMenuOpen(false);
       }
     };
-
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("mousedown", handleClickOutside);
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isAdmin]);
+
+  // Fermer les menus a chaque navigation
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
+    setIsMenuOpen(false);
+    setOpenPanel(null);
+    setIsSearchOpen(false);
+    setIsAccountMenuOpen(false);
+  }, [pathname]);
+
+  // Bloquer le defilement derriere le menu mobile
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMenuOpen]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -75,217 +123,134 @@ export default function Header() {
     sessionStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, "1");
   };
 
-  // Ne pas afficher le header client sur les pages admin
-  if (isAdmin) {
-    return null;
-  }
+  const openPanelNow = (key: string | null) => {
+    if (panelTimer.current) clearTimeout(panelTimer.current);
+    setOpenPanel(key);
+  };
+  const closePanelSoon = () => {
+    if (panelTimer.current) clearTimeout(panelTimer.current);
+    panelTimer.current = setTimeout(() => setOpenPanel(null), 120);
+  };
+
+  if (isAdmin) return null;
+
+  const activePanel = nav.find((item) => item.key === openPanel && item.panel);
+  const whatsapp = whatsappLink(store?.whatsapp, "Bonjour Ibag Couture, j'ai une question.");
+  const iconButton = "relative inline-flex items-center justify-center w-10 h-10 text-ink hover:text-gold-text transition-colors";
 
   return (
     <>
-      {/* Sticky wrapper — reste colle en haut lors du scroll, compatible iOS */}
-      <div className={`sticky top-0 z-50 ${isScrolled ? "shadow-[0_1px_3px_rgba(0,0,0,0.08)]" : ""}`}>
-        {/* Announcement Bar */}
-        {showAnnouncement && (
-          <div
-            role="banner"
-            aria-label="Information livraison"
-            className="bg-[#0D0D0D] text-white/80"
-          >
-            <div className="max-w-7xl mx-auto px-4 py-1.5 sm:py-2 flex items-center justify-center relative">
-              <p className="text-[11px] sm:text-xs font-light tracking-wide text-center pr-6">
-                <span className="mr-1.5 opacity-70" aria-hidden="true">&#10024;</span>
-                Commandez aujourd&rsquo;hui et faites-vous <span className="text-[#C9A45C]">livrer</span> sous 48h ouvrables
-                <span className="ml-1.5 opacity-70" aria-hidden="true">&#10024;</span>
+      <div className={`sticky top-0 z-50 ${isScrolled ? "shadow-[0_1px_0_rgba(17,17,17,0.08),0_8px_24px_-16px_rgba(17,17,17,0.25)]" : ""}`}>
+        {showAnnouncement && announcement && (
+          <div role="region" aria-label="Annonce" className="bg-ink text-ivory/85">
+            <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center relative">
+              <p className="text-[12px] text-center pr-8 leading-snug">
+                {announcement.text}
+                {announcement.link && announcement.linkLabel && (
+                  <Link href={announcement.link} className="ml-2 text-gold underline-offset-4 hover:underline">
+                    {announcement.linkLabel}
+                  </Link>
+                )}
               </p>
-              <button
-                onClick={dismissAnnouncement}
-                aria-label="Fermer le bandeau"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 transition-colors"
-              >
-                <svg className="w-3 h-3 text-white/60 hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+              <button onClick={dismissAnnouncement} aria-label="Fermer le bandeau" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-ivory/60 hover:text-ivory">
+                <IconClose className="w-3.5 h-3.5" strokeWidth={2} />
               </button>
             </div>
           </div>
         )}
 
-        <header className="bg-white border-b border-black/[0.06]">
-          {/* Desktop Nav Row */}
-          <div className="hidden lg:block border-b border-black/[0.06]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
-              <nav className="flex items-center justify-center gap-8 h-10">
-                <Link
-                  href="/collections"
-                  className="text-[#666] text-[11px] uppercase tracking-[0.15em] hover:text-[#C9A45C] transition-colors duration-300"
-                >
-                  Collections
-                </Link>
-                <Link
-                  href="/collections?category=homme"
-                  className="text-[#666] text-[11px] uppercase tracking-[0.15em] hover:text-[#C9A45C] transition-colors duration-300"
-                >
-                  Homme
-                </Link>
-                <Link
-                  href="/collections?category=femme"
-                  className="text-[#666] text-[11px] uppercase tracking-[0.15em] hover:text-[#C9A45C] transition-colors duration-300"
-                >
-                  Femme
-                </Link>
-                <Link
-                  href="/contact"
-                  className="text-[#666] text-[11px] uppercase tracking-[0.15em] hover:text-[#C9A45C] transition-colors duration-300"
-                >
-                  Contact
-                </Link>
-              </nav>
-            </div>
-          </div>
-
-          {/* Main header row — 3 columns: left | center logo | right */}
+        <header className="relative bg-paper/95 backdrop-blur-sm border-b border-sand" onMouseLeave={closePanelSoon}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-3 items-center h-16 md:h-20">
-              {/* Left: Burger (mobile) + Search (desktop) */}
-              <div className="flex items-center">
-                {/* Mobile Burger */}
-                <button
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  className="md:hidden p-2.5 -ml-2 text-stone-600 hover:text-[#C9A45C] transition-colors duration-300"
-                  aria-label="Menu"
-                >
-                  {isMenuOpen ? (
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  ) : (
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                    </svg>
-                  )}
-                </button>
+            <div className="flex items-center h-16 lg:h-[72px] gap-4">
+              {/* Gauche : burger (mobile) + logo */}
+              <button onClick={() => setIsMenuOpen(true)} className={`${iconButton} lg:hidden -ml-2`} aria-label="Ouvrir le menu" aria-expanded={isMenuOpen}>
+                <IconMenu className="w-6 h-6" />
+              </button>
+              <Link href="/" className="flex items-center gap-3 flex-shrink-0" aria-label="Ibag Couture — accueil">
+                <img src="/logo.png" alt="" className="h-10 lg:h-11 w-auto object-contain" />
+                <span className="hidden sm:block lg:hidden xl:block font-serif text-[22px] leading-none text-ink tracking-wide">
+                  Ibag <span className="italic font-light">Couture</span>
+                </span>
+              </Link>
 
-                {/* Desktop Search */}
-                <div className="hidden md:block w-full max-w-sm lg:max-w-md">
+              {/* Centre : navigation desktop */}
+              <nav aria-label="Navigation principale" className="hidden lg:flex flex-1 justify-center">
+                <ul className="flex items-center gap-6 xl:gap-7">
+                  {nav.map((item) => {
+                    const isActive = pathname.startsWith(item.href);
+                    return (
+                      <li key={item.key} onMouseEnter={() => (item.panel ? openPanelNow(item.key) : openPanelNow(null))} onFocus={() => item.panel && openPanelNow(item.key)}>
+                        <Link
+                          href={item.href}
+                          className={`relative inline-flex items-center h-[72px] text-[13px] whitespace-nowrap transition-colors ${isActive || openPanel === item.key ? "text-ink" : "text-cocoa hover:text-ink"}`}
+                        >
+                          {item.label}
+                          <span className={`absolute left-0 right-0 bottom-0 h-px bg-gold transition-opacity ${isActive || openPanel === item.key ? "opacity-100" : "opacity-0"}`} />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              {/* Droite : recherche, compte, favoris, panier */}
+              <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+                <div className="hidden xl:block w-56 mr-3">
                   <SearchBar />
                 </div>
-              </div>
-
-              {/* Center: Logo - LUXURY SIZE */}
-              <div className="flex justify-center">
-                <Link href="/" className="flex items-center flex-shrink-0 transition-opacity hover:opacity-80">
-                  <img
-                    src="/logo.png"
-                    alt="Ibag Couture"
-                    className="h-14 md:h-20 lg:h-24 w-auto object-contain"
-                  />
-                </Link>
-              </div>
-
-              {/* Right: Icons - LUXURY SPACING */}
-              <div className="flex items-center justify-end gap-1 sm:gap-3 lg:gap-4">
-                {/* Recherche mobile : une icone plutot qu'un champ pleine largeur,
-                    qui repoussait le contenu d'un tiers d'ecran sous le pli */}
-                <button
-                  onClick={() => setIsSearchOpen(!isSearchOpen)}
-                  className="md:hidden p-2.5 text-stone-500 hover:text-[#C9A45C] transition-colors duration-300"
-                  aria-label="Rechercher"
-                  aria-expanded={isSearchOpen}
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                  </svg>
+                <button onClick={() => setIsSearchOpen((v) => !v)} className={`${iconButton} xl:hidden`} aria-label="Rechercher" aria-expanded={isSearchOpen}>
+                  <IconSearch className="w-[22px] h-[22px]" />
                 </button>
 
-                {/* Account Icon - LUXURY */}
                 <div className="relative" ref={accountMenuRef}>
                   {user ? (
-                    <button
-                      onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                      className="p-2.5 text-stone-500 hover:text-[#C9A45C] transition-colors duration-300 relative group"
-                      aria-label="Mon compte"
-                    >
-                      <svg className="w-6 h-6 lg:w-7 lg:h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                      </svg>
+                    <button onClick={() => setIsAccountMenuOpen((v) => !v)} className={iconButton} aria-label="Mon compte" aria-expanded={isAccountMenuOpen}>
+                      <IconUser className="w-[22px] h-[22px]" />
                     </button>
                   ) : (
-                    <Link
-                      href="/login"
-                      className="p-2.5 text-stone-500 hover:text-[#C9A45C] transition-colors duration-300 group"
-                      aria-label="Connexion"
-                    >
-                      <svg className="w-6 h-6 lg:w-7 lg:h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                      </svg>
+                    <Link href="/login" className={iconButton} aria-label="Connexion">
+                      <IconUser className="w-[22px] h-[22px]" />
                     </Link>
                   )}
-
-                  {/* Account Dropdown - LUXURY */}
                   {user && isAccountMenuOpen && (
-                    <div className="absolute right-0 mt-3 w-64 bg-white rounded-sm shadow-2xl border border-stone-200 py-3 animate-fadeIn z-50">
-                      <div className="px-5 py-4 border-b border-stone-100">
-                        <p className="text-sm font-medium text-stone-900 mb-0.5">{user.fullName || "Client"}</p>
-                        <p className="text-xs text-stone-500 truncate">{user.email}</p>
+                    <div className="absolute right-0 mt-2 w-64 bg-paper shadow-[0_20px_40px_-12px_rgba(17,17,17,0.25)] border border-sand py-2 animate-fadeIn z-50">
+                      <div className="px-5 py-3 border-b border-sand">
+                        <p className="text-sm text-ink">{user.fullName || "Client"}</p>
+                        <p className="text-xs text-clay truncate">{user.email}</p>
                       </div>
-                      <div className="py-2">
-                        <Link
-                          href="/account"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                          className="flex items-center gap-3 px-5 py-3 text-sm text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-all duration-300"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                          </svg>
-                          Mon compte
-                        </Link>
-                        <Link
-                          href="/account/orders"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                          className="flex items-center gap-3 px-5 py-3 text-sm text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-all duration-300"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                          </svg>
-                          Mes commandes
-                        </Link>
-                        <Link
-                          href="/account/measures"
-                          onClick={() => setIsAccountMenuOpen(false)}
-                          className="flex items-center gap-3 px-5 py-3 text-sm text-stone-600 hover:text-stone-900 hover:bg-stone-50 transition-all duration-300"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M12 17.25h8.25" />
-                          </svg>
-                          Mes mesures
-                        </Link>
+                      <div className="py-1 text-sm">
+                        {[
+                          { href: "/account", label: "Mon compte" },
+                          { href: "/account/orders", label: "Mes commandes" },
+                          { href: "/account/measures", label: "Mes mesures" },
+                          { href: "/favoris", label: "Mes favoris" },
+                          ...(user.role === "admin" ? [{ href: "/admin", label: "Administration" }] : []),
+                        ].map((link) => (
+                          <Link key={link.href} href={link.href} className="block px-5 py-2.5 text-cocoa hover:text-ink hover:bg-ivory">
+                            {link.label}
+                          </Link>
+                        ))}
                       </div>
-                      <div className="border-t border-stone-100 pt-2">
-                        <button
-                          onClick={handleLogout}
-                          className="flex items-center gap-3 w-full px-5 py-3 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 transition-all duration-300"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                          </svg>
-                          Déconnexion
-                        </button>
+                      <div className="border-t border-sand pt-1">
+                        <button onClick={handleLogout} className="w-full text-left px-5 py-2.5 text-sm text-promo hover:bg-ivory">Déconnexion</button>
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Cart Icon - LUXURY */}
-                <button
-                  onClick={() => setIsCartOpen(true)}
-                  className="p-2.5 text-stone-500 hover:text-[#C9A45C] transition-colors duration-300 relative group"
-                  aria-label="Panier"
-                >
-                  <svg className="w-6 h-6 lg:w-7 lg:h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                  </svg>
+                <Link href="/favoris" className={iconButton} aria-label="Mes favoris">
+                  <IconHeart className="w-[22px] h-[22px]" filled={favorites.isHydrated && favorites.count > 0} />
+                  {favorites.isHydrated && favorites.count > 0 && (
+                    <span className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-gold text-ink text-[10px] font-medium flex items-center justify-center">
+                      {favorites.count > 9 ? "9+" : favorites.count}
+                    </span>
+                  )}
+                </Link>
+
+                <button onClick={() => setIsCartOpen(true)} className={`${iconButton} -mr-2`} aria-label="Panier">
+                  <IconBag className="w-[22px] h-[22px]" />
                   {isHydrated && totalItems > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-[#C9A45C] text-[#0D0D0D] text-[10px] font-semibold rounded-full flex items-center justify-center min-w-[20px] h-[20px] shadow-md">
+                    <span className="absolute top-1 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-ink text-ivory text-[10px] font-medium flex items-center justify-center">
                       {totalItems > 9 ? "9+" : totalItems}
                     </span>
                   )}
@@ -293,127 +258,224 @@ export default function Header() {
               </div>
             </div>
 
-            {/* Mobile Search Row — affichee a la demande */}
             {isSearchOpen && (
-              <div className="md:hidden pb-3 pt-1 animate-fadeIn">
+              <div className="xl:hidden pb-3 animate-fadeIn">
                 <SearchBar isMobile />
               </div>
             )}
           </div>
 
-          {/* Mobile Menu */}
-          {isMenuOpen && (
-            <div className="md:hidden border-t border-black/[0.06] py-6 animate-fadeIn bg-white">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                <nav className="flex flex-col gap-1">
-                  <Link
-                    href="/collections"
-                    className="px-4 py-3 text-base font-medium text-[#0D0D0D] hover:text-[#C9A45C] hover:bg-stone-50 transition-colors duration-300 tracking-wide rounded"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Collections
-                  </Link>
-                  <div className="flex gap-2 px-4 py-2">
-                    {[
-                      { label: "Homme", slug: "homme" },
-                      { label: "Femme", slug: "femme" },
-                      { label: "Traditionnel", slug: "traditionnel" },
-                      { label: "Moderne", slug: "moderne" },
-                    ].map((cat) => (
-                      <Link
-                        key={cat.slug}
-                        href={`/collections?category=${cat.slug}`}
-                        className="px-3 py-1.5 text-xs tracking-wide uppercase bg-stone-100 text-stone-600 hover:bg-stone-900 hover:text-white rounded-full transition-colors"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        {cat.label}
-                      </Link>
-                    ))}
-                  </div>
-                  <Link
-                    href="/contact"
-                    className="px-4 py-3 text-base font-medium text-[#0D0D0D] hover:text-[#C9A45C] hover:bg-stone-50 transition-colors duration-300 tracking-wide rounded"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Contact
-                  </Link>
-                </nav>
-
-                {/* Mobile Auth / Account */}
-                <div className="mt-4 pt-4 border-t border-stone-200">
-                  {user ? (
-                    <div className="space-y-1">
-                      <div className="px-4 py-4 bg-stone-50 rounded mx-1">
-                        <p className="text-sm font-medium text-stone-900">{user.fullName || "Client"}</p>
-                        <p className="text-xs text-stone-500">{user.email}</p>
-                      </div>
-                      <Link
-                        href="/account"
-                        className="flex items-center gap-3 px-4 py-3 text-[#0D0D0D] hover:text-[#C9A45C] hover:bg-stone-50 transition-colors duration-300 rounded"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                        Mon compte
-                      </Link>
-                      <Link
-                        href="/account/orders"
-                        className="flex items-center gap-3 px-4 py-3 text-[#0D0D0D] hover:text-[#C9A45C] hover:bg-stone-50 transition-colors duration-300 rounded"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                        </svg>
-                        Mes commandes
-                      </Link>
-                      <Link
-                        href="/account/measures"
-                        className="flex items-center gap-3 px-4 py-3 text-[#0D0D0D] hover:text-[#C9A45C] hover:bg-stone-50 transition-colors duration-300 rounded"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 6.75h16.5M3.75 12h16.5M12 17.25h8.25" />
-                        </svg>
-                        Mes mesures
-                      </Link>
-                      <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-3 w-full px-4 py-3 text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors rounded"
-                      >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                        </svg>
-                        Deconnexion
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-3 px-2">
-                      <Link
-                        href="/login"
-                        className="block text-center py-3 border border-stone-300 text-[#0D0D0D] hover:bg-stone-100 transition-colors duration-300 rounded"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Connexion
-                      </Link>
-                      <Link
-                        href="/register"
-                        className="block text-center py-3 bg-[#0D0D0D] text-white hover:bg-[#C9A45C] hover:text-[#0D0D0D] transition-colors duration-300 rounded"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Creer un compte
-                      </Link>
-                    </div>
-                  )}
-                </div>
+          {/* Mega menu */}
+          {activePanel && (
+            <div className="hidden lg:block absolute left-0 right-0 top-full bg-paper border-t border-sand shadow-[0_32px_48px_-24px_rgba(17,17,17,0.3)] animate-fadeIn" onMouseEnter={() => openPanelNow(activePanel.key)}>
+              <div className="max-w-7xl mx-auto px-8 py-9">
+                {activePanel.panel === "category" && activePanel.category && <MegaCategory category={activePanel.category} collections={collections} />}
+                {activePanel.panel === "collections" && <MegaCollections collections={collections} />}
               </div>
             </div>
           )}
         </header>
       </div>
 
-      {/* MiniCart Drawer */}
+      {/* Menu mobile */}
+      {isMenuOpen && (
+        <div className="fixed inset-0 z-[70] lg:hidden">
+          <div className="absolute inset-0 bg-ink/50 animate-fadeInBackdrop" onClick={() => setIsMenuOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-[88%] max-w-sm bg-paper flex flex-col animate-slideInLeft">
+            <div className="flex items-center justify-between h-16 px-5 border-b border-sand">
+              <span className="font-serif text-xl text-ink">Ibag <span className="italic font-light">Couture</span></span>
+              <button onClick={() => setIsMenuOpen(false)} className="p-2 -mr-2 text-ink" aria-label="Fermer le menu">
+                <IconClose className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              <ul className="py-2">
+                <li className="border-b border-sand/60">
+                  <Link href="/" onClick={() => setIsMenuOpen(false)} className="block px-5 py-4 font-serif text-[22px] text-ink">Accueil</Link>
+                </li>
+                {nav.map((item) => {
+                  const children = item.category?.children || [];
+                  const hasPanel = item.panel === "category" || (item.panel === "collections" && collections.length > 0);
+                  const expanded = mobileExpanded === item.key;
+                  return (
+                    <li key={item.key} className="border-b border-sand/60">
+                      <div className="flex items-stretch">
+                        <Link href={item.href} onClick={() => setIsMenuOpen(false)} className="flex-1 px-5 py-4 font-serif text-[22px] text-ink">
+                          {item.label}
+                        </Link>
+                        {hasPanel && (
+                          <button onClick={() => setMobileExpanded(expanded ? null : item.key)} className="px-5 text-clay" aria-label={expanded ? `Replier ${item.label}` : `Déplier ${item.label}`} aria-expanded={expanded}>
+                            <IconChevron className={`w-4 h-4 transition-transform ${expanded ? "rotate-90" : ""}`} />
+                          </button>
+                        )}
+                      </div>
+                      {expanded && (
+                        <div className="px-5 pb-4 animate-fadeIn">
+                          {item.panel === "category" && item.category && (
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-cocoa">
+                              <Link href={item.href} onClick={() => setIsMenuOpen(false)} className="text-ink">Tout voir</Link>
+                              {children.map((child) => (
+                                <Link key={child._id} href={`/categorie/${child.slug}`} onClick={() => setIsMenuOpen(false)}>{child.name}</Link>
+                              ))}
+                              {item.category.type === "vetement" &&
+                                Object.entries(UNIVERSE_LABELS).map(([slug, label]) => (
+                                  <Link key={slug} href={`${item.href}?univers=${slug}`} onClick={() => setIsMenuOpen(false)}>{label}</Link>
+                                ))}
+                            </div>
+                          )}
+                          {item.panel === "collections" && (
+                            <div className="grid grid-cols-1 gap-2.5 text-sm text-cocoa">
+                              {collections.map((collection) => (
+                                <Link key={collection._id} href={`/collections/${collection.slug}`} onClick={() => setIsMenuOpen(false)}>{collection.name}</Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="px-5 py-5 space-y-3 text-sm">
+                <Link href="/favoris" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconHeart className="w-5 h-5" /> Mes favoris</Link>
+                <Link href="/suivi" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconBag className="w-5 h-5" /> Suivre ma commande</Link>
+                {user ? (
+                  <>
+                    <Link href="/account" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconUser className="w-5 h-5" /> {user.fullName || "Mon compte"}</Link>
+                    <button onClick={handleLogout} className="text-promo">Déconnexion</button>
+                  </>
+                ) : (
+                  <Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-3 text-cocoa"><IconUser className="w-5 h-5" /> Connexion / Créer un compte</Link>
+                )}
+              </div>
+            </div>
+
+            <div className="p-5 border-t border-sand">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-whatsapp w-full">
+                <IconWhatsApp className="w-5 h-5" /> Écrire sur WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
       <MiniCart />
     </>
+  );
+}
+
+/* ------------------------------------------------------------------------- */
+
+function MegaCategory({ category, collections }: { category: CategorySummary; collections: CollectionSummary[] }) {
+  const children = category.children || [];
+  const image = category.image ? cloudinaryUrl(category.image, { w: 700 }) : null;
+  const universes = category.type === "vetement" ? Object.entries(UNIVERSE_LABELS) : [];
+
+  return (
+    <div className="grid grid-cols-12 gap-10">
+      <div className="col-span-3">
+        <p className="eyebrow mb-4">{category.name}</p>
+        <ul className="space-y-2.5 text-sm">
+          <li>
+            <Link href={`/categorie/${category.slug}`} className="text-ink hover:text-gold-text">
+              Tout voir
+            </Link>
+          </li>
+          {children.map((child) => (
+            <li key={child._id}>
+              <Link href={`/categorie/${child.slug}`} className="text-cocoa hover:text-ink">
+                {child.name}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href={`/categorie/${category.slug}?sort=new`} className="text-cocoa hover:text-ink">
+              Nouveautés
+            </Link>
+          </li>
+          <li>
+            <Link href={`/categorie/${category.slug}?availability=immediate`} className="text-cocoa hover:text-ink">
+              Disponible immédiatement
+            </Link>
+          </li>
+        </ul>
+      </div>
+
+      {universes.length > 0 && (
+        <div className="col-span-2">
+          <p className="eyebrow mb-4">Univers</p>
+          <ul className="space-y-2.5 text-sm">
+            {universes.map(([slug, label]) => (
+              <li key={slug}>
+                <Link href={`/categorie/${category.slug}?univers=${slug}`} className="text-cocoa hover:text-ink">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {collections.length > 0 && (
+        <div className={universes.length ? "col-span-3" : "col-span-5"}>
+          <p className="eyebrow mb-4">Collections</p>
+          <ul className="space-y-2.5 text-sm">
+            {collections.slice(0, 6).map((collection) => (
+              <li key={collection._id}>
+                <Link href={`/collections/${collection.slug}`} className="text-cocoa hover:text-ink">
+                  {collection.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <Link
+        href={`/categorie/${category.slug}`}
+        className={`group relative overflow-hidden bg-sand-light aspect-[16/9] max-h-[260px] ${collections.length ? "col-span-4" : "col-span-7"}`}
+      >
+        {image && (
+          <img src={image} alt={category.name} className="absolute inset-0 w-full h-full object-cover object-[center_20%]" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 p-5">
+          <p className="font-serif text-2xl text-white">{category.name}</p>
+          {category.description && <p className="text-white/70 text-xs mt-1 line-clamp-2">{category.description}</p>}
+        </div>
+      </Link>
+    </div>
+  );
+}
+
+function MegaCollections({ collections }: { collections: CollectionSummary[] }) {
+  return (
+    <div className="grid grid-cols-4 gap-6">
+      {collections.slice(0, 4).map((collection) => {
+        const image = collection.image || collection.coverImage;
+        return (
+          <Link key={collection._id} href={`/collections/${collection.slug}`} className="group">
+            <div className="relative aspect-[4/5] overflow-hidden bg-sand-light mb-3">
+              {image && (
+                <img
+                  src={cloudinaryUrl(image, { w: 600 })}
+                  alt={collection.name}
+                  className="w-full h-full object-cover object-[center_15%]"
+                />
+              )}
+            </div>
+            <p className="font-serif text-lg text-ink group-hover:text-gold-text">{collection.name}</p>
+            {collection.subtitle && <p className="text-xs text-clay mt-0.5">{collection.subtitle}</p>}
+          </Link>
+        );
+      })}
+      {collections.length > 4 && (
+        <Link href="/collections" className="col-span-4 text-[11px] uppercase tracking-[0.2em] text-ink border-b border-ink w-fit pb-1 hover:text-gold hover:border-gold">
+          Toutes les collections
+        </Link>
+      )}
+    </div>
   );
 }

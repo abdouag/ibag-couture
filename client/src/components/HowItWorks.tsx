@@ -34,19 +34,19 @@ export default function HowItWorks({ productionTime = 7, isCustomAvailable = tru
   ];
 
   return (
-    <section aria-labelledby="how-it-works" className="border-t border-[#E8E4E0] pt-8 lg:pt-10">
-      <h2 id="how-it-works" className="text-[11px] tracking-[0.3em] uppercase text-[#999] mb-6">
+    <section aria-labelledby="how-it-works" className="border-t border-sand pt-8 lg:pt-10">
+      <h2 id="how-it-works" className="font-serif text-[19px] text-ink mb-6">
         Comment ça marche
       </h2>
       <ol className="space-y-6">
         {steps.map((step) => (
           <li key={step.number} className="flex gap-5">
-            <span className="font-luxury text-2xl text-[#C9A45C] leading-none pt-0.5 tabular-nums">
+            <span className="font-luxury text-2xl text-gold leading-none pt-0.5 tabular-nums">
               {step.number}
             </span>
             <div>
-              <h3 className="font-sans text-[15px] font-medium text-[#0D0D0D] mb-1">{step.title}</h3>
-              <p className="text-sm text-[#666] leading-relaxed">{step.text}</p>
+              <h3 className="font-sans text-[15px] font-medium text-ink mb-1">{step.title}</h3>
+              <p className="text-sm text-cocoa/80 leading-relaxed">{step.text}</p>
             </div>
           </li>
         ))}

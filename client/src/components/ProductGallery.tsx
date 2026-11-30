@@ -41,7 +41,7 @@ export default function ProductGallery({ mainImage, images, productName }: Produ
 
   if (allImages.length === 0) {
     return (
-      <div className="aspect-[3/4] lg:aspect-[4/5] bg-[#EFEDEA] flex items-center justify-center text-[#B5AFA8]">
+      <div className="aspect-[3/4] lg:aspect-[4/5] bg-sand-light flex items-center justify-center text-clay/60">
         <span className="text-xs tracking-[0.2em] uppercase">Photo à venir</span>
       </div>
     );
@@ -58,8 +58,8 @@ export default function ProductGallery({ mainImage, images, productName }: Produ
               type="button"
               onClick={() => goTo(i)}
               aria-label={`Photo ${i + 1}`}
-              className={`aspect-[3/4] overflow-hidden bg-[#EFEDEA] transition-opacity duration-300 ${
-                i === index ? "opacity-100 ring-1 ring-[#0D0D0D]" : "opacity-50 hover:opacity-100"
+              className={`aspect-[3/4] overflow-hidden bg-sand-light transition-opacity duration-300 ${
+                i === index ? "opacity-100 ring-1 ring-ink" : "opacity-50 hover:opacity-100"
               }`}
             >
               <img
@@ -77,7 +77,7 @@ export default function ProductGallery({ mainImage, images, productName }: Produ
         <div
           ref={trackRef}
           onScroll={handleScroll}
-          className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide aspect-[3/4] lg:aspect-[4/5] bg-[#EFEDEA]"
+          className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide aspect-[3/4] lg:aspect-[4/5] bg-sand-light"
         >
           {allImages.map((img, i) => (
             <div key={img + i} className="relative w-full h-full flex-shrink-0 snap-start">
@@ -103,7 +103,7 @@ export default function ProductGallery({ mainImage, images, productName }: Produ
               type="button"
               onClick={() => goTo(index - 1)}
               aria-label="Photo précédente"
-              className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-white/90 hover:bg-white text-[#0D0D0D] transition-colors"
+              className="hidden lg:flex absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-white/90 hover:bg-white text-ink transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -113,7 +113,7 @@ export default function ProductGallery({ mainImage, images, productName }: Produ
               type="button"
               onClick={() => goTo(index + 1)}
               aria-label="Photo suivante"
-              className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-white/90 hover:bg-white text-[#0D0D0D] transition-colors"
+              className="hidden lg:flex absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center bg-white/90 hover:bg-white text-ink transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />

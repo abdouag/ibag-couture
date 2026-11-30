@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /collections
-Allow: /produits/
 
 Disallow: /admin
 Disallow: /admin/
@@ -10,6 +8,10 @@ Disallow: /account/
 Disallow: /login
 Disallow: /register
 Disallow: /commander/
+Disallow: /checkout
+Disallow: /panier
+Disallow: /commande/
+Disallow: /favoris
 Disallow: /api/
 
-Sitemap: https://ibagcouture.com/sitemap.xml
+Sitemap: https://www.ibagcouture.com/sitemap.xml

@@ -10,7 +10,9 @@
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy && node scripts/seedCatalogue.js",
+    "seed:catalogue": "node scripts/seedCatalogue.js",
+    "seed:demo": "node scripts/seedDemo.js"
   },
   "keywords": [
     "ecommerce",

@@ -1,5 +1,5 @@
 const express = require('express');
-const { body, param, query } = require('express-validator');
+const { body, param } = require('express-validator');
 const router = express.Router();
 
 const {
@@ -8,8 +8,11 @@ const {
   getPaymentById,
   deletePayment,
 } = require('../controllers/prisma/payment.controller');
+const { paymentWebhook } = require('../controllers/prisma/checkout.controller');
 const { protect, adminOnly } = require('../middleware/auth');
 const { validate } = require('../middleware');
+
+const PAYMENT_METHODS = ['especes', 'wave', 'orange_money', 'carte', 'atelier', 'autre'];
 
 const paymentValidation = [
   body('order')
@@ -23,21 +26,26 @@ const paymentValidation = [
     .isFloat({ min: 1 }).withMessage('Le montant doit être supérieur à 0'),
   body('paymentMethod')
     .notEmpty().withMessage('La méthode de paiement est requise')
-    .isIn(['especes', 'wave', 'orange_money', 'autre']).withMessage('Méthode de paiement invalide'),
+    .isIn(PAYMENT_METHODS).withMessage('Méthode de paiement invalide'),
   body('paymentDate')
     .optional()
     .isISO8601().withMessage('Date de paiement invalide'),
+  body('reference')
+    .optional({ nullable: true })
+    .trim()
+    .isLength({ max: 120 }).withMessage('La référence ne peut pas dépasser 120 caractères'),
   body('notes')
     .optional()
     .trim()
     .isLength({ max: 500 }).withMessage('Les notes ne peuvent pas dépasser 500 caractères'),
 ];
 
-const mongoIdValidation = [
-  param('id').trim().notEmpty().withMessage('ID invalide'),
-];
+const idValidation = [param('id').trim().notEmpty().withMessage('ID invalide')];
 
-// Toutes les routes sont protégées (admin only)
+// Webhook prestataire : public (authentifie par signature), AVANT la garde admin
+router.post('/webhook/:provider', paymentWebhook);
+
+// Toutes les autres routes sont protégées (admin only)
 router.use(protect, adminOnly);
 
 router
@@ -47,7 +55,7 @@ router
 
 router
   .route('/:id')
-  .get(validate(mongoIdValidation), getPaymentById)
-  .delete(validate(mongoIdValidation), deletePayment);
+  .get(validate(idValidation), getPaymentById)
+  .delete(validate(idValidation), deletePayment);
 
 module.exports = router;

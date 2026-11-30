@@ -2,12 +2,12 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center px-6">
+    <div className="min-h-screen bg-ink flex items-center justify-center px-6">
       <div className="text-center">
-        <p className="text-[#C9A45C] text-[10px] uppercase tracking-[0.3em] mb-6">
+        <p className="text-gold text-[10px] uppercase tracking-[0.3em] mb-6">
           Ibag Couture
         </p>
-        <h1 className="font-luxury text-7xl md:text-9xl text-[#C9A45C] mb-4">
+        <h1 className="font-luxury text-7xl md:text-9xl text-gold mb-4">
           404
         </h1>
         <p className="text-white/60 text-lg md:text-xl mb-2">

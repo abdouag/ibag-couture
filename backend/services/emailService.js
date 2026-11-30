@@ -214,8 +214,85 @@ async function sendOrderConfirmationEmail({ to, customerName, orderNumber, produ
   return sendEmail({ to, subject: 'Confirmation de votre commande — Ibag Couture', html, text });
 }
 
+const fcfa = (value) => `${Number(value || 0).toLocaleString('fr-FR')} FCFA`;
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/**
+ * Confirmation d'une commande multi-articles (tunnel de commande).
+ */
+async function sendCheckoutConfirmationEmail({
+  to, customerName, orderNumber, items = [], subtotal, shippingFee, discountAmount, totalPrice, depositAmount, paymentInstructions, trackingUrl,
+}) {
+  const rows = items
+    .map(
+      (item) => `<tr>
+        <td style="padding:6px 0;color:#292524;font-size:13px;">${escapeHtml(item.name)}${item.size ? ` · ${escapeHtml(item.size)}` : ''}${item.color ? ` · ${escapeHtml(item.color)}` : ''} × ${item.quantity}</td>
+        <td style="padding:6px 0;color:#292524;font-size:13px;text-align:right;">${fcfa(item.lineTotal)}</td>
+      </tr>`
+    )
+    .join('');
+  const line = (label, value, strong = false) => `<tr>
+    <td style="padding:4px 0;color:#78716c;font-size:13px;">${label}</td>
+    <td style="padding:4px 0;color:#292524;font-size:${strong ? 15 : 13}px;text-align:right;font-weight:${strong ? 700 : 600};">${value}</td>
+  </tr>`;
+
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#F8F5EF;font-family:Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;">
+    <tr><td style="padding:32px 24px;background:#111111;text-align:center;">
+      <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:400;letter-spacing:3px;">IBAG COUTURE</h1>
+      <p style="margin:6px 0 0;color:#D8C9B5;font-size:11px;letter-spacing:2px;">MAISON DE COUTURE · DAKAR</p>
+    </td></tr>
+    <tr><td style="padding:32px 24px;">
+      <p style="margin:0 0 16px;color:#111111;font-size:16px;">Bonjour <strong>${escapeHtml(customerName)}</strong>,</p>
+      <p style="margin:0 0 24px;color:#382B23;font-size:15px;line-height:1.6;">Merci pour votre commande <strong>${escapeHtml(orderNumber)}</strong>. Nous l’avons bien reçue et nous vous tiendrons informé(e) de chaque étape.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="background:#F8F5EF;border:1px solid #D8C9B5;">
+        <tr><td style="padding:20px 24px;">
+          <table width="100%" cellpadding="0" cellspacing="0">
+            ${rows}
+            <tr><td colspan="2" style="border-top:1px solid #D8C9B5;padding-top:8px;"></td></tr>
+            ${line('Sous-total', fcfa(subtotal))}
+            ${discountAmount ? line('Remise', `− ${fcfa(discountAmount)}`) : ''}
+            ${line('Livraison', shippingFee ? fcfa(shippingFee) : 'Offerte / retrait')}
+            ${line('Total', fcfa(totalPrice), true)}
+            ${depositAmount ? line('Acompte à régler', fcfa(depositAmount), true) : ''}
+          </table>
+        </td></tr>
+      </table>
+      ${paymentInstructions ? `<p style="margin:24px 0 0;padding:16px;background:#fff;border-left:3px solid #B49A68;color:#382B23;font-size:14px;line-height:1.6;">${escapeHtml(paymentInstructions)}</p>` : ''}
+      ${trackingUrl ? `<p style="margin:28px 0 0;text-align:center;"><a href="${trackingUrl}" style="display:inline-block;padding:14px 28px;background:#111111;color:#ffffff;text-decoration:none;font-size:12px;letter-spacing:2px;">SUIVRE MA COMMANDE</a></p>` : ''}
+    </td></tr>
+    <tr><td style="padding:24px;background:#F8F5EF;border-top:1px solid #D8C9B5;text-align:center;">
+      <p style="margin:0;color:#8A6E58;font-size:12px;">Ibag Couture — Pikine Rue 10, Dakar · WhatsApp +221 77 047 09 28</p>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  const text = [
+    `Bonjour ${customerName},`,
+    '',
+    `Merci pour votre commande ${orderNumber}.`,
+    ...items.map((i) => `- ${i.name}${i.size ? ` (${i.size})` : ''} x${i.quantity} : ${fcfa(i.lineTotal)}`),
+    `Sous-total : ${fcfa(subtotal)}`,
+    discountAmount ? `Remise : -${fcfa(discountAmount)}` : null,
+    `Livraison : ${shippingFee ? fcfa(shippingFee) : 'offerte / retrait'}`,
+    `Total : ${fcfa(totalPrice)}`,
+    depositAmount ? `Acompte à régler : ${fcfa(depositAmount)}` : null,
+    paymentInstructions ? `\n${paymentInstructions}` : null,
+    trackingUrl ? `\nSuivre ma commande : ${trackingUrl}` : null,
+    '',
+    '— Ibag Couture',
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+
+  return sendEmail({ to, subject: `Votre commande ${orderNumber} — Ibag Couture`, html, text });
+}
+
 module.exports = {
   sendEmail,
   sendOrderStatusEmail,
   sendOrderConfirmationEmail,
+  sendCheckoutConfirmationEmail,
 };

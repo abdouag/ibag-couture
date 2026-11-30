@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import MultiImageUpload from "@/components/admin/MultiImageUpload";
 import AIProductModal from "@/components/admin/AIProductModal";
+import ProductExtendedFields, { emptyExtendedFields, extendedFromProduct, extendedToPayload, type ExtendedProductFields } from "@/components/admin/ProductExtendedFields";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -57,6 +58,7 @@ export default function NewProductPage() {
   }, [success, router]);
 
   const [showAI, setShowAI] = useState(false);
+  const [extended, setExtended] = useState<ExtendedProductFields>(emptyExtendedFields());
 
   // Auto-open AI modal if ?ai=true in URL
   useEffect(() => {
@@ -154,6 +156,7 @@ export default function NewProductPage() {
         hasStock: form.hasStock,
         stockQuantity: form.hasStock ? parseInt(form.stockQuantity) || 0 : null,
         promoPrice: form.promoPrice ? parseFloat(form.promoPrice) : null,
+        ...extendedToPayload(extended),
       };
 
       const res = await fetch(`${API_URL}/api/products`, {
@@ -452,6 +455,8 @@ export default function NewProductPage() {
             )}
           </div>
         </div>
+
+        <ProductExtendedFields value={extended} onChange={setExtended} />
 
         {/* Options Card */}
         <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-6">

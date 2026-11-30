@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const { prisma } = require('../../config/prisma');
@@ -7,7 +8,7 @@ const { serializeOrder, serializeMany, toNumber } = require('../../utils/seriali
 const { parseSort, parsePagination, paginated } = require('../../utils/query');
 const { sendOrderConfirmationEmail, sendOrderStatusEmail } = require('../../services/emailService');
 
-const VALID_STATUSES = ['pending', 'in_production', 'ready', 'delivered', 'cancelled'];
+const VALID_STATUSES = ['pending', 'confirmed', 'in_production', 'ready', 'shipped', 'delivered', 'cancelled'];
 const VALID_PAYMENT_STATUSES = ['non_paye', 'acompte', 'paye', 'rembourse'];
 const VALID_WORKSHOP_STATUSES = ['en_attente', 'en_cours', 'retouche', 'pret', 'livre'];
 
@@ -31,6 +32,14 @@ const PRODUCT_SUMMARY = {
     mainImage: true,
     productionTime: true,
   },
+};
+
+// Relations chargees avec chaque commande : produit historique, lignes du
+// panier, zone de livraison. `items` est vide pour les commandes anciennes.
+const ORDER_INCLUDE = {
+  product: PRODUCT_SUMMARY,
+  items: { orderBy: { createdAt: 'asc' } },
+  shippingZone: { select: { id: true, name: true, fee: true, delayText: true } },
 };
 
 /**
@@ -145,6 +154,7 @@ const createOrder = async (req, res, next) => {
     const userId = await resolveUserId(req);
 
     const data = {
+      trackingToken: crypto.randomUUID(),
       productId,
       productSnapshot: {
         name: product.name,
@@ -174,9 +184,35 @@ const createOrder = async (req, res, next) => {
       basePrice: pricing.basePrice,
       optionsPrice: pricing.optionsPrice,
       customSurcharge: pricing.customSurcharge,
+      subtotal: pricing.totalPrice,
       totalPrice: pricing.totalPrice,
       notes: notes || null,
       userId,
+      // La commande historique devient aussi une ligne d'article, pour que
+      // l'admin et le suivi affichent toutes les commandes de la meme facon.
+      items: {
+        create: [
+          {
+            productId,
+            productSnapshot: {
+              name: product.name,
+              slug: product.slug,
+              category: product.category,
+              productType: product.productType,
+              mainImage: product.mainImage || product.images?.[0] || null,
+              basePrice: toNumber(product.basePrice),
+            },
+            name: product.name,
+            size,
+            quantity: 1,
+            unitPrice: pricing.basePrice,
+            optionsPrice: pricing.optionsPrice,
+            customSurcharge: pricing.customSurcharge,
+            lineTotal: pricing.totalPrice,
+            selectedOptions: pricing.resolvedOptions,
+          },
+        ],
+      },
     };
 
     // Jusqu'a 5 tentatives : couvre largement deux commandes simultanees.
@@ -185,7 +221,7 @@ const createOrder = async (req, res, next) => {
       try {
         order = await prisma.order.create({
           data: { ...data, orderNumber: await buildOrderNumber(attempt) },
-          include: { product: PRODUCT_SUMMARY },
+          include: ORDER_INCLUDE,
         });
       } catch (error) {
         const isDuplicateNumber =
@@ -259,7 +295,7 @@ const getMyOrders = async (req, res, next) => {
         ],
       },
       orderBy: { createdAt: 'desc' },
-      include: { product: PRODUCT_SUMMARY },
+      include: ORDER_INCLUDE,
     });
 
     const data = serializeMany(serializeOrder, orders).map(withProductFallback);
@@ -290,7 +326,7 @@ const getAllOrders = async (req, res, next) => {
         orderBy: parseSort(sort, SORTABLE_FIELDS),
         skip,
         take: limitNum,
-        include: { product: PRODUCT_SUMMARY },
+        include: ORDER_INCLUDE,
       }),
       prisma.order.count({ where }),
     ]);
@@ -315,7 +351,7 @@ const getOrderById = async (req, res, next) => {
   try {
     const order = await prisma.order.findUnique({
       where: { id: req.params.id },
-      include: { product: PRODUCT_SUMMARY },
+      include: ORDER_INCLUDE,
     });
 
     if (!order) {
@@ -333,6 +369,14 @@ const getOrderById = async (req, res, next) => {
 };
 
 const STATUS_NOTIFICATIONS = {
+  confirmed: {
+    subject: 'Votre commande est confirmée',
+    message: 'Nous avons bien reçu votre acompte. Votre commande est confirmée et passe en préparation.',
+  },
+  shipped: {
+    subject: 'Votre commande est en route',
+    message: 'Votre commande a quitté notre atelier et vous sera livrée très prochainement.',
+  },
   in_production: {
     subject: 'Votre commande est en confection',
     message:
@@ -402,7 +446,7 @@ const updateOrderStatus = async (req, res, next) => {
     const order = await prisma.order.update({
       where: { id: req.params.id },
       data,
-      include: { product: PRODUCT_SUMMARY },
+      include: ORDER_INCLUDE,
     });
 
     if (status && previous.status !== status) {
@@ -437,7 +481,7 @@ const updateAdminNotes = async (req, res, next) => {
     const order = await prisma.order.update({
       where: { id: req.params.id },
       data: { adminNotes },
-      include: { product: PRODUCT_SUMMARY },
+      include: ORDER_INCLUDE,
     });
 
     res.status(200).json({
@@ -478,7 +522,7 @@ const updateWorkshopInfo = async (req, res, next) => {
     const order = await prisma.order.update({
       where: { id: req.params.id },
       data,
-      include: { product: PRODUCT_SUMMARY },
+      include: ORDER_INCLUDE,
     });
 
     res.status(200).json({
