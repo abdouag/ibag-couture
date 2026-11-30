@@ -65,6 +65,7 @@ export default function Header({ categories, collections, announcement, store }:
   useEffect(() => {
     if (isAdmin || !announcement?.enabled || !announcement.text) return;
     const dismissed = sessionStorage.getItem(ANNOUNCEMENT_STORAGE_KEY);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
     if (!dismissed) setShowAnnouncement(true);
   }, [isAdmin, announcement]);
 
@@ -73,6 +74,7 @@ export default function Header({ categories, collections, announcement, store }:
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
         setUser(JSON.parse(storedUser));
       } catch {
         localStorage.removeItem("user");
@@ -94,6 +96,7 @@ export default function Header({ categories, collections, announcement, store }:
 
   // Fermer les menus a chaque navigation
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
     setIsMenuOpen(false);
     setOpenPanel(null);
     setIsSearchOpen(false);

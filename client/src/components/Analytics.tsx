@@ -42,6 +42,7 @@ export default function Analytics({ ga4Id, metaPixelId }: Props) {
   const hasTags = Boolean(ga4Id || metaPixelId);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
     setConsent(readConsent());
     setReady(true);
   }, []);

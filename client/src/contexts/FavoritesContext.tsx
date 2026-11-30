@@ -36,6 +36,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
       if (stored) setItems(JSON.parse(stored));
     } catch {
       // Donnees invalides : on repart de zero

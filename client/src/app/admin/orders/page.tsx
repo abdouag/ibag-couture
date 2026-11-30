@@ -24,6 +24,15 @@ type Order = {
     address?: string;
   };
   size?: string;
+  items?: { _id: string; name: string; size?: string | null; color?: string | null; quantity: number; lineTotal: number; measurements?: Record<string, number | string> | null }[];
+  shippingFee?: number;
+  discountAmount?: number;
+  discountCode?: string | null;
+  depositAmount?: number;
+  deliveryMethod?: string;
+  shippingAddress?: { line1?: string; city?: string; notes?: string } | null;
+  paymentMethod?: string | null;
+  trackingToken?: string | null;
   measurements?: {
     shoulders?: string;
     chest?: string;
@@ -433,7 +442,7 @@ export default function AdminOrdersPage() {
                         {order.customer.phone}
                       </span>
                       <span className="hidden sm:inline text-stone-300">|</span>
-                      <span>{order.product?.name || "Produit"}</span>
+                      <span>{order.items && order.items.length > 1 ? `${order.items.length} articles — ${order.items.map((i) => i.name).join(", ")}` : order.items?.[0]?.name || order.product?.name || "Produit"}</span>
                       {order.size !== "sur-mesure" && order.size && (
                         <>
                           <span className="hidden sm:inline text-stone-300">|</span>
@@ -653,6 +662,38 @@ export default function AdminOrdersPage() {
                         </p>
                       </div>
                     </div>
+
+                    {/* Articles du panier (commandes multi-articles) */}
+                    {selectedOrder.items && selectedOrder.items.length > 0 && (
+                      <div className="pt-4 border-t border-stone-100 mb-4">
+                        <p className="text-xs text-stone-500 mb-2">Articles ({selectedOrder.items.length})</p>
+                        <ul className="divide-y divide-stone-100">
+                          {selectedOrder.items.map((item) => (
+                            <li key={item._id} className="py-2 flex items-start justify-between gap-3 text-sm">
+                              <div>
+                                <p className="text-stone-900 font-medium">{item.name} <span className="text-stone-400 font-normal">× {item.quantity}</span></p>
+                                <p className="text-xs text-stone-500">{[item.color, item.size === "sur-mesure" ? "Sur mesure" : item.size].filter(Boolean).join(" · ") || "—"}</p>
+                                {item.measurements && (
+                                  <p className="text-xs text-amber-700 mt-0.5">
+                                    {Object.entries(item.measurements).filter(([k, v]) => v && k !== "notes").map(([k, v]) => `${k} ${v}`).join(" · ")}
+                                    {item.measurements.notes ? ` — ${item.measurements.notes}` : ""}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="text-stone-900 tabular-nums whitespace-nowrap">{item.lineTotal.toLocaleString("fr-FR")} F</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="mt-3 space-y-1 text-xs text-stone-500">
+                          {selectedOrder.discountAmount ? <p>Remise {selectedOrder.discountCode || ""} : −{selectedOrder.discountAmount.toLocaleString("fr-FR")} F</p> : null}
+                          <p>Livraison : {selectedOrder.deliveryMethod === "retrait" ? "retrait à l’atelier" : `${(selectedOrder.shippingFee || 0).toLocaleString("fr-FR")} F${selectedOrder.shippingAddress ? ` — ${selectedOrder.shippingAddress.line1}, ${selectedOrder.shippingAddress.city}${selectedOrder.shippingAddress.notes ? ` (${selectedOrder.shippingAddress.notes})` : ""}` : ""}`}</p>
+                          {selectedOrder.paymentMethod && <p>Mode de paiement choisi : {selectedOrder.paymentMethod}{selectedOrder.depositAmount ? ` — acompte attendu ${selectedOrder.depositAmount.toLocaleString("fr-FR")} F` : ""}</p>}
+                          {selectedOrder.trackingToken && (
+                            <p>Suivi client : <a href={`/commande/${selectedOrder.trackingToken}`} target="_blank" rel="noopener noreferrer" className="underline">/commande/{selectedOrder.trackingToken.slice(0, 8)}…</a></p>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Options */}
                     {selectedOrder.selectedOptions && selectedOrder.selectedOptions.length > 0 && (

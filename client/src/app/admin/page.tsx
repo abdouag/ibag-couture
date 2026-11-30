@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import CommerceDashboard from "@/components/admin/CommerceDashboard";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -129,6 +130,8 @@ export default function AdminDashboard() {
       <div className="mb-8">
         <p className="text-stone-500">Bienvenue dans votre espace d&apos;administration</p>
       </div>
+
+      <CommerceDashboard />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">

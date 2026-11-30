@@ -47,6 +47,12 @@ const DEFAULT_SECTIONS: { key: HomepageSectionKey; enabled: boolean }[] = [
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
+/** Produits ajoutes depuis moins de 30 jours (evalue a chaque requete). */
+const onlyRecent = (items: Product[]) => {
+  const now = Date.now();
+  return items.filter((p) => p.createdAt && now - new Date(p.createdAt).getTime() < THIRTY_DAYS);
+};
+
 export default async function Home() {
   const [settings, categories, collections, smart, newest, popular, reviews] = await Promise.all([
     getPublicSettings(),
@@ -62,7 +68,7 @@ export default async function Home() {
   const sections = settings?.homepage.sections?.length ? settings.homepage.sections : DEFAULT_SECTIONS;
 
   // Nouveautes : produits de moins de 30 jours ; a defaut les 8 derniers ajoutes
-  const recent = newest.items.filter((p) => p.createdAt && Date.now() - new Date(p.createdAt).getTime() < THIRTY_DAYS);
+  const recent = onlyRecent(newest.items);
   const newProducts = recent.length >= 4 ? recent : newest.items;
 
   // Incontournables : ventes reelles uniquement. Sans historique de vente,

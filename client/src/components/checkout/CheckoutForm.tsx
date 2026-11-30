@@ -53,6 +53,7 @@ export default function CheckoutForm({ zones, paymentMethods, depositPercent, sh
       const stored = localStorage.getItem("user");
       if (stored) {
         const user = JSON.parse(stored);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
         setCustomer((c) => ({ ...c, fullName: user.fullName || c.fullName, email: user.email || c.email, phone: user.phone || c.phone }));
       }
     } catch {

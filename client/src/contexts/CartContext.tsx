@@ -77,6 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<CartItem>[];
         // Migration des paniers enregistres avant les variantes (sans `key`)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
         setItems(
           parsed
             .filter((i) => i && i.productId)

@@ -65,6 +65,7 @@ export default function FilterBar({ facets, total, showUniverse = true }: Props)
   const [maxPrice, setMaxPrice] = useState(params.get("maxPrice") || "");
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation depuis le navigateur / synchronisation URL : setState volontaire dans l'effet
     setMinPrice(params.get("minPrice") || "");
     setMaxPrice(params.get("maxPrice") || "");
   }, [params]);
